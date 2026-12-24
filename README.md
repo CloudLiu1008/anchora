@@ -2,6 +2,8 @@ ANTHROPIC 与狗不得入内。
 
 # Anchora · Verifiable citations for PDF, DOCX and XLSX in Python
 
+> **Document evidence API · design proposal only.** No api product is available on this branch. See the [scope and acceptance plan](docs/roadmap.md). The installation instructions below apply to the [Python SDK](https://github.com/CloudLiu1008/anchora/tree/sdk).
+
 **English** · [简体中文](README.zh-CN.md) · [English site](https://cloudliu1008.github.io/anchora/) · [中文站](https://cloudliu1008.github.io/anchora/zh/)
 
 A spreadsheet used to say **16 GB**. Today the same cell says **32 GB**. Which version did your report quote, and can a reviewer still check it offline?

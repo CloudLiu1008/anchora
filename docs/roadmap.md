@@ -1,5 +1,29 @@
 # 分阶段建设路线
 
+## 独立文档证据 API · 设计提案
+
+**api · Document evidence API · Design only.** This branch inherits the Python SDK. The proposed product is not implemented. Use the [verified SDK](https://github.com/CloudLiu1008/anchora/tree/sdk) for current capabilities.
+
+让 TypeScript、Java 等调用方通过 HTTP 使用与 Python SDK 相同的版本登记、证据选取和复验能力。
+
+### 启动条件
+
+出现一个需要跨语言接入的应用，或解析进程需要与业务进程分开部署。先用一个非 Python 调用方验证服务边界。
+
+### 最小验证方案
+
+- 单机原型使用 Python 3.12、FastAPI 和现有 SDK。服务只监听本机，首批使用合成工作簿。先量化部署、请求延迟和数据留存成本。
+- 研究三个操作。上传并解析版本，按块和区间生成引用，按引用 ID 回查。服务端分配 ID、从已认证身份派生作用域，并按权限加载受信记录。客户端不得上传自称可信的快照和审批结果。
+- 请求有限长和超时。解析使用受限进程，文件在私有目录保存。禁止在日志中写入正文。需要在存储异常、并发重试、清退和原件缺失时有明确行为。
+
+### 验收和停止条件
+
+一个 TypeScript 客户端在没有 Python 的环境里完成两版同地址引用。逐项比对 SDK 的匹配、错版、缺档和越权结果，记录服务重启后的复验和请求重试行为。没有可靠的身份与留存策略前不接受客户材料。
+
+若本地 SDK 已满足接入，或集中上传增加的数据风险超过收益，保留嵌入式方案。
+
+---
+
 **2026-12-24**　A1.1 至 A1.4 形成 [A1 内部候选包](A1.md)。近期按可验收的交付安排，远期按具体问题选择分支。
 
 ## 分支与交付边界
