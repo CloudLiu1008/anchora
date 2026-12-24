@@ -88,7 +88,7 @@ Run [the lab consumer](examples/lab.py) with the XLSX extra or [field service](e
 
 The [local model comparison](docs/evaluation.md) includes withdrawn reports and expired quotations. Both label-based rules and a model that copied literal text proposed invalid values on the challenge set. Keep proposals separate from authorization.
 
-[Parser process limits](docs/isolation.md) · [Revocation, recovery and retirement](docs/access.md)
+[Parser process limits](docs/isolation.md) · [Revocation and retirement](docs/access.md) · [Offline SQLite recovery and package rollback](docs/recovery.md)
 
 ## Offline verification and RAG citations
 
@@ -105,7 +105,7 @@ Verification depends on trusted archives. It cannot authenticate a document's au
 
 ## Installation options and troubleshooting
 
-This repository contains experimental release **0.2.0a2** with archive schema **1.0**. Install from the checkout. For a smaller environment, replace `--all-extras` in the sync command with `--extra pdf`, `--extra docx` or `--extra xlsx`. Use `uv sync --locked --no-dev` for archive replay alone. Restore all extras and development dependencies before running the checks below.
+This repository contains experimental release **0.2.0a3** with archive schema **1.0**. Install from the checkout. For a smaller environment, replace `--all-extras` in the sync command with `--extra pdf`, `--extra docx` or `--extra xlsx`. Use `uv sync --locked --no-dev` for archive replay alone. Restore all extras and development dependencies before running the checks below.
 
 | Symptom | Action |
 | --- | --- |

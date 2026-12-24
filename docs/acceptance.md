@@ -114,3 +114,14 @@
 | B11 | 质检和售后分别在仅装 XLSX 和仅装 DOCX 的环境运行，执行目录只有独立脚本。两者不引入彼此的业务逻辑 | tests/packaging/check_wheel.py |
 
 回执修复依赖存活的任务库。测试未覆盖整库灾备、不可篡改审计、外部副本物理销毁、真实客户权限体系或真实产品复用成本。
+
+## B3
+
+| 编号 | 必须验证的行为 | 入口 |
+| --- | --- | --- |
+| B12 | 逻辑恢复不复制授权、租约或已清退范围的数据。清退标记保留，重授后使用新会话与新票据 | tests/test_recovery.py，tests/test_access.py |
+| B13 | 缺少独立状态、审批后仍使用旧镜像、恢复期间状态变化、摘要不符、文件或 SQLite 辅助文件已存在时拒绝发布 | tests/test_recovery.py，tests/test_access.py |
+| B14 | 未派发的执行中任务取消，已派发的保持待核销。已采纳回执可复验，取消后不可读取，损坏回执拒绝导出 | tests/test_recovery.py，tests/test_access.py |
+| B15 | 使用 a2 与 a3 两份 wheel 往返安装，验证两个独立消费者。回退程序后保留最新权限、任务和核销状态 | tests/packaging/check_upgrade.py |
+
+[恢复前提和复测方法](recovery.md)。离线演练依赖宿主保存最新状态和阻止并发写入。安装与脚本耗时不能换算为真实项目接入工时。

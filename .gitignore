@@ -25,3 +25,4 @@ build/
 !/docs/access.md
 !/docs/isolation.md
 !/docs/evaluation.md
+!/docs/recovery.md

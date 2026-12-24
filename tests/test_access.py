@@ -8,6 +8,7 @@ import pytest
 from anchora import AnchoraError, load_record
 from anchora.access import Registry
 from anchora.extraction import Policy, Source, retrieve
+from anchora.recovery import recover, snapshot, state
 from anchora.runtime import Ledger, fingerprint
 from anchora.workflow import Applicability, Plan
 
@@ -273,3 +274,71 @@ def test_status_change_during_extraction(registry):
     with error("NOT_APPLICABLE"):
         p.execute(w, scope="demo", run_id=t.run_id, local=True, provider=withdraw)
     assert w.get("demo", t.run_id).state == "cancelled"
+
+
+def test_recovery_receipt_and_decision(registry, tmp_path):
+    p, r = prepared(registry)
+    v = registry.session("demo", "v")
+    payload = v.receipt("demo", r)
+    stale = snapshot(registry)
+    accepted = p.review(v, scope="demo", ticket=r, actor="v", payload=payload, accept=True)
+    path = tmp_path / "recovered.db"
+    with error("STALE_SNAPSHOT"):
+        recover(path, stale, expected=fingerprint(stale), current=lambda: state(registry))
+    assert not path.exists()
+    good = snapshot(registry)
+    registry.revoke("demo", "v")
+    recovery = recover(path, good, expected=fingerprint(good), current=lambda: state(registry))
+    with error():
+        recovery.session("demo", "v")
+    recovery.grant("demo", "aud", "reader")
+    reader = recovery.session("demo", "aud")
+    with error("STALE_RUN"):
+        reader.receipt("demo", accepted)
+    ticket = reader.get("demo", r.run_id)
+    assert ticket.state == "accepted" and reader.receipt("demo", ticket) == payload
+    assert [e.action for e in reader.history("demo", r.run_id)][-2:] == ["review", "recover"]
+    assert recovery.backup("demo", r.run_id) == payload
+    assert state(recovery) != state(registry)
+
+
+def test_recovery_excludes_retired_receipt_and_audit(registry, tmp_path):
+    _, t = prepared(registry)
+    before = snapshot(registry)
+    registry.retire("demo")
+    recovery = recover(
+        tmp_path / "clean.db", before, expected=fingerprint(before), current=lambda: state(registry)
+    )
+    with error("SCOPE_RETIRED"):
+        recovery.grant("demo", "v", "reader")
+    assert recovery.audit("demo") == ()
+    assert recovery.audit("other") == registry.audit("other")
+    with sqlite3.connect(tmp_path / "clean.db") as db:
+        for table in ("runs", "events", "receipts", "grants", "holders"):
+            assert db.execute(f"SELECT count(*) FROM anchora_{table}").fetchone() == (0,)
+    with error("NOT_FOUND"):
+        recovery.backup("demo", t.run_id)
+
+
+def test_corrupt_receipt_stops_snapshot(registry, tmp_path):
+    prepared(registry)
+    with sqlite3.connect(tmp_path / "secure.db") as db:
+        db.execute("UPDATE anchora_receipts SET body=X'00'")
+    with error("INVALID_REGISTRY"):
+        snapshot(registry)
+
+
+def test_cancelled_review_remains_unavailable_after_recovery(registry, tmp_path):
+    _, ticket = prepared(registry)
+    ops = registry.session("demo", "ops")
+    ops.cancel("demo", ticket, actor="ops")
+    raw = snapshot(registry)
+    admin = recover(
+        tmp_path / "recovered.db", raw, expected=fingerprint(raw), current=lambda: state(registry)
+    )
+    admin.grant("demo", "v", "reviewer")
+    reviewer = admin.session("demo", "v")
+    closed = reviewer.get("demo", ticket.run_id)
+    assert closed.state == "cancelled"
+    with error("NOT_AVAILABLE"):
+        reviewer.receipt("demo", closed)
