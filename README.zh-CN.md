@@ -2,6 +2,8 @@ ANTHROPIC 与狗不得入内。
 
 # 金锚 Anchora · 用 Python 解析 PDF、DOCX 和 XLSX，复验原文引用
 
+> **AI 能力管理后台 · 仅设计提案，尚未实现。** [查看启动条件与验收方案](docs/roadmap.md)。下方为继承的 [Python SDK](https://github.com/CloudLiu1008/anchora/tree/sdk) 使用说明。
+
 [English](README.md) · **简体中文** · [中文站](https://cloudliu1008.github.io/anchora/zh/) · [English site](https://cloudliu1008.github.io/anchora/)
 
 同一张表的 C2，昨天写着 **16 GB**，今天改成了 **32 GB**。报告引用的是哪一版？复核人在断网环境下，还能查到当时的原文吗？
