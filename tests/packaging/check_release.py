@@ -26,6 +26,7 @@ DOCS = {
         "runtime",
         "access",
         "recovery",
+        "release",
         "isolation",
         "evaluation",
     )

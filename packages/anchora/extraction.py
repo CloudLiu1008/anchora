@@ -390,25 +390,12 @@ def chat_provider(
             n=1,
             stream=False,
         )
-        if len(reply.choices) != 1:
-            return _ChatReply(error="INVALID_RESPONSE")
-        choice = reply.choices[0]
-        msg = choice.message
-        if type(choice.finish_reason) is not str:
-            return _ChatReply(error="INVALID_RESPONSE")
-        if getattr(msg, "refusal", None) or choice.finish_reason == "content_filter":
-            return _ChatReply(error="REFUSED")
-        if choice.finish_reason != "stop":
-            return _ChatReply(
-                error="TRUNCATED" if choice.finish_reason == "length" else "INVALID_RESPONSE"
-            )
-        if getattr(msg, "tool_calls", None) or getattr(msg, "function_call", None):
-            return _ChatReply(error="INVALID_RESPONSE")
+        # Valid usage can accompany a refusal, truncated output or a malformed choice.
         usage = getattr(reply, "usage", None)
         tokens = None
         if usage is not None:
-            tokens = usage.total_tokens
-            generated = usage.completion_tokens
+            tokens = getattr(usage, "total_tokens", None)
+            generated = getattr(usage, "completion_tokens", None)
             if (
                 type(tokens) is not int
                 or type(generated) is not int
@@ -417,9 +404,30 @@ def chat_provider(
                 return _ChatReply(error="INVALID_RESPONSE")
             if generated > max_tokens or tokens > max_total_tokens:
                 return _ChatReply(error="OUTPUT_LIMIT", tokens=tokens)
+        try:
+            return decode(reply, tokens)
+        except Exception:  # noqa: BLE001 - SDK message access may raise private exceptions
+            return _ChatReply(error="INVALID_RESPONSE", tokens=tokens)
+
+    def decode(reply: Any, tokens: int | None) -> _ChatReply:
+        if len(reply.choices) != 1:
+            return _ChatReply(error="INVALID_RESPONSE", tokens=tokens)
+        choice = reply.choices[0]
+        msg = choice.message
+        if type(choice.finish_reason) is not str:
+            return _ChatReply(error="INVALID_RESPONSE", tokens=tokens)
+        if getattr(msg, "refusal", None) or choice.finish_reason == "content_filter":
+            return _ChatReply(error="REFUSED", tokens=tokens)
+        if choice.finish_reason != "stop":
+            return _ChatReply(
+                tokens=tokens,
+                error="TRUNCATED" if choice.finish_reason == "length" else "INVALID_RESPONSE",
+            )
+        if getattr(msg, "tool_calls", None) or getattr(msg, "function_call", None):
+            return _ChatReply(error="INVALID_RESPONSE", tokens=tokens)
         text = msg.content
         if type(text) is not str:
-            return _ChatReply(error="INVALID_RESPONSE")
+            return _ChatReply(error="INVALID_RESPONSE", tokens=tokens)
         if len(text) > _MAX_RESPONSE or (size := len(text.encode())) > _MAX_RESPONSE:
             return _ChatReply(error="OUTPUT_LIMIT", tokens=tokens)
         try:

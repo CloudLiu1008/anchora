@@ -1,3 +1,4 @@
+import json
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -5,7 +6,7 @@ from pathlib import Path
 from threading import Barrier
 
 import pytest
-from anchora import AnchoraError, load_record
+from anchora import AnchoraError, Selection, cite, dump_record, load_record
 from anchora.access import Registry
 from anchora.extraction import Policy, Source, retrieve
 from anchora.recovery import recover, snapshot, state
@@ -342,3 +343,47 @@ def test_cancelled_review_remains_unavailable_after_recovery(registry, tmp_path)
     assert closed.state == "cancelled"
     with error("NOT_AVAILABLE"):
         reviewer.receipt("demo", closed)
+
+
+@pytest.mark.parametrize("case", ["substring", "duplicate", "unexpected"])
+def test_review_rechecks_whole_cell_and_receipt_shape(registry, case):
+    # A custom worker uses the public low-level writer. The human decision must
+    # independently validate a well-hashed but nonconforming receipt.
+    p = source()
+    worker = registry.session("demo", "x")
+    r = worker.claim("demo", submit(worker, p).run_id)
+    (block,) = p.blocks
+    evidence = cite(
+        scope_id="demo",
+        version=p.source.version,
+        raw=p.source.raw,
+        snapshot=p.source.snapshot,
+        selection=Selection(
+            version_id=p.source.version.version_id,
+            parse_id=p.source.snapshot.parse_id,
+            block_id=block.block_id,
+            start=1 if case == "substring" else 0,
+            end=len(block.text),
+        ),
+        evidence_id="e",
+    )
+    encoded = dump_record(evidence).decode()
+    data = {"plan": r.fingerprint, "fields": {"memory": encoded}}
+    if case == "unexpected":
+        data["note"] = "ignored"
+    body = json.dumps(data)
+    if case == "duplicate":
+        body = body.replace('"memory":', '"memory":"other", "memory":')
+    raw = body.encode()
+    ticket = worker.finish("demo", r, result=fingerprint(raw), receipt=raw)
+    v = registry.session("demo", "v")
+    with error("INCOMPLETE_BLOCK" if case == "substring" else "INVALID_RECEIPT"):
+        p.review(
+            v,
+            scope="demo",
+            ticket=ticket,
+            payload=v.receipt("demo", ticket),
+            actor="v",
+            accept=True,
+        )
+    assert v.get("demo", ticket.run_id) == ticket

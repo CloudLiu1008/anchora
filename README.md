@@ -105,7 +105,7 @@ Verification depends on trusted archives. It cannot authenticate a document's au
 
 ## Installation options and troubleshooting
 
-This repository contains experimental release **0.2.0a3** with archive schema **1.0**. Install from the checkout. For a smaller environment, replace `--all-extras` in the sync command with `--extra pdf`, `--extra docx` or `--extra xlsx`. Use `uv sync --locked --no-dev` for archive replay alone. Restore all extras and development dependencies before running the checks below.
+This repository contains release candidate **0.2.0rc1** with archive schema **1.0**. See [supported interfaces, upgrade checks and release criteria](docs/release.md). Install from the checkout. For a smaller environment, replace `--all-extras` in the sync command with `--extra pdf`, `--extra docx` or `--extra xlsx`. Use `uv sync --locked --no-dev` for archive replay alone. Restore all extras and development dependencies before running the checks below.
 
 | Symptom | Action |
 | --- | --- |

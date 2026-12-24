@@ -26,3 +26,4 @@ build/
 !/docs/isolation.md
 !/docs/evaluation.md
 !/docs/recovery.md
+!/docs/release.md

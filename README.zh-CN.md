@@ -103,7 +103,7 @@ Windows 或 Linux 上，安装 XLSX 扩展可运行[独立质检示例](examples
 
 ## 按需安装与常见问题
 
-本仓库提供实验版本 **0.2.0a3**，归档模式 **1.0**。从源码目录安装时，可以把同步命令中的 `--all-extras` 换为 `--extra pdf`、`--extra docx` 或 `--extra xlsx`。仅回放归档可运行 `uv sync --locked --no-dev`。执行下方全部示例和测试前，请恢复全格式及开发依赖。
+本仓库提供候选版本 **0.2.0rc1**，归档模式 **1.0**。参见[支持范围、升级检查与正式版条件](docs/release.md)。从源码目录安装时，可以把同步命令中的 `--all-extras` 换为 `--extra pdf`、`--extra docx` 或 `--extra xlsx`。仅回放归档可运行 `uv sync --locked --no-dev`。执行下方全部示例和测试前，请恢复全格式及开发依赖。
 
 | 现象 | 处理方法 |
 | --- | --- |

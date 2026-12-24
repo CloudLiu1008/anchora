@@ -1,6 +1,6 @@
 [project]
 name = "anchora"
-version = "0.2.0a3"
+version = "0.2.0rc1"
 description = "Evidence-backed extraction for PDF, DOCX and XLSX with offline citation verification and review workflows."
 readme = "README.md"
 license = "LicenseRef-MITNC-1.0"
@@ -48,7 +48,7 @@ packages = ["packages/anchora"]
 [tool.hatch.build.targets.sdist]
 include = [
     "/packages/anchora", "/pyproject.toml", "/README.md", "/README.zh-CN.md", "/LICENSE",
-    "/docs/recovery.md", "/docs/access.md", "/docs/isolation.md", "/docs/evaluation.md", "/docs/extraction.md", "/docs/runtime.md", "/docs/A1.md", "/docs/contract.md", "/docs/acceptance.md", "/docs/RD.md",
+    "/docs/release.md", "/docs/recovery.md", "/docs/access.md", "/docs/isolation.md", "/docs/evaluation.md", "/docs/extraction.md", "/docs/runtime.md", "/docs/A1.md", "/docs/contract.md", "/docs/acceptance.md", "/docs/RD.md",
     "/docs/technology.md", "/docs/roadmap.md", "/examples", "/tests", "/uv.lock",
 ]
 

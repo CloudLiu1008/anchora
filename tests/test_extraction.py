@@ -315,6 +315,7 @@ def test_chat():
     ]:
         bad = run(provider)
         assert bad.status == "failed" and bad.reason == error and not bad.items
+        assert bad.usage.total_tokens in (120, 201)
 
 
 def test_full_cell_policy_prevents_valid_substring_becoming_whole_value():

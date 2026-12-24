@@ -1,15 +1,15 @@
-"""Bind extraction, execution and human decisions without storing document text in the ledger."""
+"""Bind extraction, execution and decisions. Managed receipts contain excerpts."""
 
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from .archive import dump_record, load_record
+from .archive import _unique, dump_record, load_record
 from .contracts import Block, ExtractedEvidence
 from .errors import AnchoraError, boundary
 from .evidence import verify
-from .extraction import Policy, Result, Source, extract
+from .extraction import Policy, Result, Source, _selected, extract
 from .runtime import Ledger, Run, fingerprint
 
 
@@ -122,7 +122,9 @@ class Plan:
         if ticket.state == "dispatched" and charge is None:
             # Caller must explicitly reconcile. Even an apparently empty response may be billed.
             return ticket, answer
-        if answer.status != "complete":
+        if answer.status != "complete" or (
+            charge is not None and ticket.state == "dispatched" and charge > ticket.reserved
+        ):
             if ticket.state == "dispatched":
                 return ledger.reconcile(scope, ticket, actor="worker", charge=charge or 0), answer
             return ledger.cancel(scope, ticket, actor="worker"), answer
@@ -165,7 +167,17 @@ class Plan:
         self._bind(scope, ticket)
         if ticket.state != "review" or fingerprint(payload) != ticket.result:
             raise AnchoraError("RECEIPT_MISMATCH", "review")
-        data = json.loads(payload)
+        try:
+            data = json.loads(payload.decode("utf-8"), object_pairs_hook=_unique)
+        except (ValueError, RecursionError):
+            raise AnchoraError("INVALID_RECEIPT", "review") from None
+        if (
+            type(data) is not dict
+            or set(data) != {"plan", "fields"}
+            or type(data["fields"]) is not dict
+            or any(type(v) is not str for v in data["fields"].values())
+        ):
+            raise AnchoraError("INVALID_RECEIPT", "review")
         fields = data["fields"]
         if (
             data["plan"] != ticket.fingerprint
@@ -173,8 +185,9 @@ class Plan:
             or self.source.snapshot.status != "complete"
         ):
             raise AnchoraError("INCOMPLETE", "review")
-        selected = {b.block_id for b in self.blocks}
-        for text in fields.values():
+        _selected(self.source, self.policy, self.blocks)
+        selected = {b.block_id: b.text for b in self.blocks}
+        for field, text in fields.items():
             ev = load_record(text.encode())
             if (
                 not isinstance(ev, ExtractedEvidence)
@@ -189,6 +202,8 @@ class Plan:
                 != "matched"
             ):
                 raise AnchoraError("UNVERIFIED", "review")
+            if field in self.policy.whole_block_fields and ev.quote != selected[ev.block_id]:
+                raise AnchoraError("INCOMPLETE_BLOCK", "review")
         if accept:
             self._check(ledger)
         return ledger._review_verified(

@@ -129,6 +129,8 @@ def test_metered_adapter(tmp_path, charge, state):
         reserve_tokens=90,
     )
     assert r.state == state and r.spent == (charge or 0)
+    if state == "over_budget":
+        assert not artifacts and r.result is None
     if charge is None:
         assert not artifacts and r.reserved == 90
 
@@ -186,3 +188,40 @@ def test_host_storage_failure_does_not_leak_or_approve(tmp_path):
         p.execute(db, scope="demo", run_id=t.run_id, provider=answer, local=True, store=broken)
     assert err.value.__context__ is None and "secret" not in str(err.value)
     assert db.get("demo", t.run_id).state == "running"
+
+
+@pytest.mark.parametrize(
+    ("finish", "body", "total", "reason"),
+    [
+        ("length", None, 71, "TRUNCATED"),
+        ("content_filter", None, 91, "REFUSED"),
+        ("stop", None, 70, "INVALID_RESPONSE"),
+        ("stop", "{}", 0, "INVALID_RESPONSE"),
+        ("stop", None, None, "INVALID_RESPONSE"),
+        ("stop", None, True, "INVALID_RESPONSE"),
+    ],
+)
+def test_failed_chat_accounts_for_valid_usage(tmp_path, finish, body, total, reason):
+    p = plan()
+    db, t = start(tmp_path, p)
+
+    def client(**kwargs):
+        usage = None if total is None else SimpleNamespace(total_tokens=total, completion_tokens=0)
+        choice = SimpleNamespace(finish_reason=finish, message=SimpleNamespace(content=body))
+        return SimpleNamespace(choices=[choice], usage=usage)
+
+    r, a = p.execute(
+        db,
+        scope="demo",
+        run_id=t.run_id,
+        provider=chat_provider(create=client, model="mock"),
+        reserve_tokens=90,
+        store=lambda *_: pytest.fail("no failed receipt"),
+    )
+    assert a.reason == reason and not a.items
+    if type(total) is int:
+        assert a.usage.total_tokens == total
+        assert r.state == ("over_budget" if total > 90 else "failed")
+        assert r.spent == total and not r.reserved
+    else:
+        assert r.state == "dispatched" and r.reserved == 90 and a.usage.total_tokens is None

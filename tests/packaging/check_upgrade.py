@@ -1,4 +1,4 @@
-"""Offline a2 -> a3 -> a2 installation and data round trip using two local wheels."""
+"""Offline upgrade and rollback installation and data round trip using two local wheels."""
 
 import ast
 import json
@@ -17,8 +17,30 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 
 ROOT = Path(__file__).resolve().parents[2]
-OLD = "0.2.0a2"
-NEW = "0.2.0a3"
+SUPPORTED = {("0.2.0a2", "0.2.0a3"), ("0.2.0a3", "0.2.0rc1")}
+
+
+def check_surface(phase):
+    import inspect
+
+    import anchora as api
+
+    # Compare both versions with the same Python and dependency pins.
+    surface = {}
+    for name in api.__all__:
+        obj = getattr(api, name)
+        if inspect.isfunction(obj):
+            surface[name] = str(inspect.signature(obj))
+        elif hasattr(obj, "model_json_schema"):
+            surface[name] = obj.model_json_schema()
+        else:
+            surface[name] = str(obj)
+    path = Path("surface.json")
+    actual = json.dumps(surface, sort_keys=True)
+    if phase == "before":
+        path.write_text(actual, encoding="utf-8")
+    else:
+        assert actual == path.read_text(encoding="utf-8"), "root API changed"
 
 
 def denied(registry, principal, scope="lab"):
@@ -132,10 +154,12 @@ def sample(python, folder, script, group, old, new, pins):
 
     call("uv", "venv", "--python", sys.executable, "env")
     rows = []
+    versions = tuple(w.name.split("-")[1] for w in (old, new))
+    assert versions in SUPPORTED
     for phase, wheel, expected in [
-        ("before", old, OLD),
-        ("upgrade", new, NEW),
-        ("rollback", old, OLD),
+        ("before", old, versions[0]),
+        ("upgrade", new, versions[1]),
+        ("rollback", old, versions[0]),
     ]:
         ms = call(
             "uv",
@@ -149,6 +173,13 @@ def sample(python, folder, script, group, old, new, pins):
         )
         call("uv", "pip", "check", "--python", python)
         child("check.py", "verify", expected, group, phase)
+        if group == "xlsx":
+            if phase != "rollback":
+                child("inspection.py", "create", phase)
+            if phase == "upgrade":
+                child("inspection.py", "replay", "before")
+            if phase == "rollback":
+                child("inspection.py", "replay", "upgrade")
         child("check.py", "host", script)
         times = [child("check.py", "host", script) for _ in range(5)]
         rows.append(
@@ -203,6 +234,8 @@ def main(old, new):
             folder = Path(temp) / group
             folder.mkdir()
             shutil.copyfile(ROOT / "examples" / script, folder / script)
+            if group == "xlsx":
+                shutil.copyfile(ROOT / "examples/inspection.py", folder / "inspection.py")
             shutil.copyfile(__file__, folder / "check.py")
             python = folder / "env" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
             results.append(sample(python, folder, script, group, old, new, pins))
@@ -212,6 +245,7 @@ def main(old, new):
 if __name__ == "__main__":
     if sys.argv[1] == "verify":
         assert version("anchora") == sys.argv[2]
+        check_surface(sys.argv[4])
         if sys.argv[3] == "xlsx":
             check_data(sys.argv[4])
     elif sys.argv[1] == "host":

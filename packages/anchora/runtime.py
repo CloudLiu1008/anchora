@@ -1,4 +1,4 @@
-"""A single-machine, durable run ledger. No documents, prompts or provider replies in SQLite."""
+"""Single-machine run ledger. Managed sessions additionally store review excerpts."""
 
 import hashlib
 import sqlite3
