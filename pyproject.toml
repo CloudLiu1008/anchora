@@ -1,6 +1,6 @@
 [project]
 name = "anchora"
-version = "0.2.0rc1"
+version = "0.2.0"
 description = "Evidence-backed extraction for PDF, DOCX and XLSX with offline citation verification and review workflows."
 readme = "README.md"
 license = "LicenseRef-MITNC-1.0"
@@ -12,7 +12,6 @@ keywords = [
     "PDF parsing", "DOCX parsing", "XLSX parsing", "RAG citations", "structured extraction", "human review",
 ]
 classifiers = [
-    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.12",

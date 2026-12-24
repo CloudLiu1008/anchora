@@ -2,6 +2,19 @@
 
 **2026-12-24**　A1.1 至 A1.4 形成 [A1 内部候选包](A1.md)。近期按可验收的交付安排，远期按具体问题选择分支。
 
+## 分支与交付边界
+
+| 分支 | 用途 | 当前交付 |
+| --- | --- | --- |
+| main | 默认开发和集成入口 | 证据 SDK 及文档 |
+| [sdk](https://github.com/CloudLiu1008/anchora/tree/sdk) | 经验证的 Python SDK | 0.2.0，归档 1.0 |
+| [api](https://github.com/CloudLiu1008/anchora/tree/api) | 跨语言 HTTP 服务 | 仅有范围与验收设计 |
+| [platform](https://github.com/CloudLiu1008/anchora/tree/platform) | AI 能力管理后台 | 仅有范围与验收设计 |
+| [enterprise](https://github.com/CloudLiu1008/anchora/tree/enterprise) | 企业治理与部署 | 仅有范围与验收设计 |
+| gh-pages | 静态文档站点 | 独立维护 |
+
+公共修复先进入 main。通过发行检查的提交才快进 sdk，不在 sdk 上另维护一份源码。需要可复现安装时锁定完整提交号和依赖锁。三条形态分支继承 SDK 基线，各自记录设计决议。真正开始开发后优先依赖明确版本的 SDK，单独验证各自的升级和回退。分支之间不按顺序自动合并，三种形态不要求逐级建设。
+
 ## 0.2.0rc1 证据核心收口
 
 [正式版条件与复测入口](release.md)单列公开接口、归档兼容和可选模块。默认不继续扩充通用服务。优先解决证据误放行、敏感信息泄漏、重放不兼容和计费错误。后续场景以经过授权的实际需求排序。

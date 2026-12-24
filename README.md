@@ -10,6 +10,8 @@ A spreadsheet used to say **16 GB**. Today the same cell says **32 GB**. Which v
 
 Anchora is source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Review the exclusions and redistribution terms before use.
 
+**Branches** · [sdk](https://github.com/CloudLiu1008/anchora/tree/sdk) tracks verified Python SDK releases. [api](https://github.com/CloudLiu1008/anchora/tree/api), [platform](https://github.com/CloudLiu1008/anchora/tree/platform) and [enterprise](https://github.com/CloudLiu1008/anchora/tree/enterprise) contain design proposals only. [Branch policy](docs/roadmap.md)
+
 ## Try it locally
 
 Use Git, Python 3.12 and [uv](https://docs.astral.sh/uv/). Run these commands in a terminal or PowerShell. The first sync may download dependencies. The default examples use synthetic documents and require no API key, external database or network connection.
@@ -103,15 +105,33 @@ For retrieval-augmented generation, keep the version, parse and block IDs with e
 
 Verification depends on trusted archives. It cannot authenticate a document's author or establish that a claim is true. Isolate parsers in a resource-limited worker before processing untrusted uploads.
 
+## Install into a separate project
+
+From the cloned SDK directory, build a wheel and use two fresh Python 3.12 environments. Install the writer with XLSX support from the checkout and the base-only reader from the wheel. Run application scripts outside the checkout. The first setup may need network access.
+
+```sh
+uv build --wheel --python 3.12 --out-dir dist
+uv venv --python 3.12 .writer
+uv venv --python 3.12 .reader
+uv pip install --python .writer ".[xlsx]"
+uv pip install --python .reader dist/anchora-0.2.0-py3-none-any.whl
+```
+
+Use `.writer/Scripts/python.exe` and `.reader/Scripts/python.exe` on Windows, or `.writer/bin/python` and `.reader/bin/python` on Linux. If the original file is missing, pass `raw=None` and keep the archived version, snapshot and citation.
+
+To try a restart, use the synced checkout to run `uv run --frozen --no-sync python examples/inspection.py create demo-archive` with a new directory name. Then run `uv run --frozen --no-sync python examples/inspection.py replay demo-archive`. The second process reads the saved originals, versions, snapshots and citations. For your own workflow, see [the example](examples/inspection.py) and [the API contract](docs/contract.md).
+
 ## Installation options and troubleshooting
 
-This repository contains release candidate **0.2.0rc1** with archive schema **1.0**. See [supported interfaces, upgrade checks and release criteria](docs/release.md). Install from the checkout. For a smaller environment, replace `--all-extras` in the sync command with `--extra pdf`, `--extra docx` or `--extra xlsx`. Use `uv sync --locked --no-dev` for archive replay alone. Restore all extras and development dependencies before running the checks below.
+This repository contains the Python evidence SDK **0.2.0** with archive schema **1.0**. See [supported interfaces, upgrade checks and release criteria](docs/release.md). Install from the checkout. For a smaller environment, replace `--all-extras` in the sync command with `--extra pdf`, `--extra docx` or `--extra xlsx`. Use `uv sync --locked --no-dev` for archive replay alone. Restore all extras and development dependencies before running the checks below.
 
 | Symptom | Action |
 | --- | --- |
 | `ADAPTER_MISSING` | Sync the extra for the declared format. Run the example in the same environment. |
 | `INVALID_SPAN` | Use offsets in the exact extracted text. Split a selection across blocks into separate citations. |
 | `LIMIT_EXCEEDED` | Check `exc.safe_context["limit"]`. A registered ceiling cannot be raised at parse time. |
+| `VERSION_MISMATCH` | The citation belongs to another version. Load its original version and snapshot. |
+| `SOURCE_UNAVAILABLE` | Required material is missing. Pass `None` explicitly for a missing source. The result is `unavailable`. |
 | `DIGEST_MISMATCH` or `PARSE_MISMATCH` | Restore the original file and its saved snapshot. Re-parsing creates a separate record. |
 
 ## Run the examples and tests

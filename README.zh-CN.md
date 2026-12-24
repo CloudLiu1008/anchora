@@ -10,6 +10,8 @@ ANTHROPIC 与狗不得入内。
 
 金锚采用源码可见的 [MIT + NO CLAUDE 许可证（MITNC-1.0）](LICENSE)。使用前请阅读适用范围、排除条款及再分发条件。
 
+**分支导航** · [sdk](https://github.com/CloudLiu1008/anchora/tree/sdk) 跟踪通过验收的 Python SDK。[api](https://github.com/CloudLiu1008/anchora/tree/api)、[platform](https://github.com/CloudLiu1008/anchora/tree/platform)、[enterprise](https://github.com/CloudLiu1008/anchora/tree/enterprise) 目前仅有设计提案。[分支维护规则](docs/roadmap.md)
+
 ## 在本地运行
 
 准备 Git、Python 3.12 和 [uv](https://docs.astral.sh/uv/)。以下命令可在终端或 PowerShell 中执行。首次同步可能需要联网下载依赖，示例使用合成文档，运行时无需网络、密钥或数据库。
@@ -101,15 +103,38 @@ Windows 或 Linux 上，安装 XLSX 扩展可运行[独立质检示例](examples
 
 复验依赖受信存储，无法证明作者身份、材料真实性或业务结论。处理不受信任的上传文件前，应将解析器放到有资源限制的隔离进程中。
 
+## 接入独立项目
+
+在克隆的 SDK 目录中构建 wheel，并为写入端和复核端创建两个新环境。写入端从当前目录安装 XLSX 扩展，复核端仅安装基础 wheel。项目代码可放在仓库之外。首次准备环境可能需要联网。
+
+```sh
+uv build --wheel --python 3.12 --out-dir dist
+uv venv --python 3.12 .writer
+uv venv --python 3.12 .reader
+uv pip install --python .writer ".[xlsx]"
+uv pip install --python .reader dist/anchora-0.2.0-py3-none-any.whl
+```
+
+在 Windows 上分别使用 `.writer/Scripts/python.exe` 和 `.reader/Scripts/python.exe`，Linux 上使用 `.writer/bin/python` 和 `.reader/bin/python`。原件不存在时，调用方应显式传入 `raw=None`，同时保留版本、快照和引用。
+
+在已同步依赖的仓库中，可以执行下面两条命令验证进程重启。首条命令需使用尚不存在的输出目录。第二个进程只读取已保存的原件、版本、快照和引用。接入时可参考[质检示例](examples/inspection.py)和[接口契约](docs/contract.md)。
+
+```sh
+uv run --frozen --no-sync python examples/inspection.py create demo-archive
+uv run --frozen --no-sync python examples/inspection.py replay demo-archive
+```
+
 ## 按需安装与常见问题
 
-本仓库提供候选版本 **0.2.0rc1**，归档模式 **1.0**。参见[支持范围、升级检查与正式版条件](docs/release.md)。从源码目录安装时，可以把同步命令中的 `--all-extras` 换为 `--extra pdf`、`--extra docx` 或 `--extra xlsx`。仅回放归档可运行 `uv sync --locked --no-dev`。执行下方全部示例和测试前，请恢复全格式及开发依赖。
+本仓库提供 Python 证据 SDK **0.2.0**，归档模式 **1.0**。参见[支持范围、升级检查与正式版条件](docs/release.md)。从源码目录安装时，可以把同步命令中的 `--all-extras` 换为 `--extra pdf`、`--extra docx` 或 `--extra xlsx`。仅回放归档可运行 `uv sync --locked --no-dev`。执行下方全部示例和测试前，请恢复全格式及开发依赖。
 
 | 现象 | 处理方法 |
 | --- | --- |
 | `ADAPTER_MISSING` | 同步对应格式的依赖，并在同一环境运行示例 |
 | `INVALID_SPAN` | 按提取原文计算区间，跨块引用需分别创建 |
 | `LIMIT_EXCEEDED` | 查看 `exc.safe_context["limit"]`，解析时不能放宽登记上限 |
+| `VERSION_MISMATCH` | 引用属于另一个版本，按引用找回原来登记的版本与快照 |
+| `SOURCE_UNAVAILABLE` | 原件、版本或快照缺失时，相应参数显式传 `None`，结果为 `unavailable` |
 | `DIGEST_MISMATCH` 或 `PARSE_MISMATCH` | 找回当时的原件和快照，重新解析会产生独立记录 |
 
 ## 运行示例与测试

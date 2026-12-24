@@ -1,6 +1,6 @@
 # Evidence-backed review workflows in Python
 
-**0.2.0rc1 · experimental module**. One local SQLite ledger coordinates runs across restarts. A host owns the documents, authorization, receipt store, model client, application rules and reviewer interface. Importing the A1 citation API opens no database.
+**0.2.0 · experimental module**. One local SQLite ledger coordinates runs across restarts. A host owns the documents, authorization, receipt store, model client, application rules and reviewer interface. Importing the A1 citation API opens no database.
 
 ## Run two consumers
 

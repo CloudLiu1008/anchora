@@ -17,7 +17,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 
 ROOT = Path(__file__).resolve().parents[2]
-SUPPORTED = {("0.2.0a2", "0.2.0a3"), ("0.2.0a3", "0.2.0rc1")}
+SUPPORTED = {("0.2.0a2", "0.2.0a3"), ("0.2.0a3", "0.2.0rc1"), ("0.2.0rc1", "0.2.0")}
 
 
 def check_surface(phase):

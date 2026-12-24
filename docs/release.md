@@ -1,10 +1,10 @@
-# Anchora 0.2.0rc1 release criteria
+# Anchora 0.2.0 support and release criteria
 
-金锚首个稳定版拟支持 Python 3.12 上的离线证据链。范围由 [R01–R09](RD.md)、[归档契约 1.0](contract.md)和[验收表](acceptance.md)共同定义。这个版本是候选包。请锁定版本，保留原件、归档和依赖锁。正式版决定另行记录。
+金锚首版支持 Python 3.12 上的离线证据链。范围由 [R01–R09](RD.md)、[归档契约 1.0](contract.md)和[验收表](acceptance.md)共同定义。支持承诺限下列证据核心。请锁定版本，保留原件、归档和依赖锁。
 
-## What will be supported
+## Supported interfaces
 
-The proposed stable surface is the root `anchora` API. Use `register`, `parse`, `cite`, `verify`, `record_manual`, `dump_record` and `load_record` with the documented public types and errors. Keep files and archives in trusted storage. A verified quote establishes consistency with a specific archived snapshot. Business validity, authorization and original authenticity require independent checks.
+The supported surface is the root `anchora` API. Use `register`, `parse`, `cite`, `verify`, `record_manual`, `dump_record` and `load_record` with the documented public types and errors. Keep files and archives in trusted storage. A verified quote establishes consistency with a specific archived snapshot. Business validity, authorization and original authenticity require independent checks.
 
 | 需求 | 独立验收 | 首版承诺及限制 |
 | --- | --- | --- |
@@ -30,15 +30,19 @@ Optional modules remain experimental. They ship in the same wheel, with separate
 
 1. Run the locked Windows and Linux test suites. Every applicable case must pass. Explain platform-specific skips and run each skipped platform check on its native OS. Independently check PDF line boxes against Poppler. Keep [the historical A1 measurements](A1.md) separate from current results.
 2. Check the release file list, metadata, lock and hashes. Run the installed wheel in five environments, including the base-only reader. Replay the fixed archive fixtures and check all expected positions, gaps, rejections and invalid quote decisions. A wrong acceptance, data leak or unexplained compatibility change blocks release.
-3. Exercise a3 → rc1 → a3 in isolated environments. Require identical root exports, signatures and model schemas under the same pins. Replay newly created XLSX evidence in both directions. Check current grants, pending charges and receipts independently of the archive test.
+3. Exercise rc1 → 0.2.0 → rc1 in isolated environments. Require identical root exports, signatures and model schemas under the same pins. Replay newly created XLSX evidence in both directions. Check current grants, pending charges and receipts independently of the archive test.
 4. Before the stable cut, have a developer outside the implementation exercise the package and documentation alone. Record a successful create, persist, restart and verify cycle, a wrong-version refusal and an explanation of a missing source. Keep the test artifacts synthetic. Rebuild the final version with its own metadata and repeat the applicable checks. Automated examples cannot establish independent usability.
 5. Decide application deployment separately. No customer data is required for SDK acceptance. Production readiness, measured reviewer time, live authorization and commercial value require their own evidence.
+
+## Independent onboarding check
+
+A separate Codex session worked from the public RC1 checkout at [d281038](https://github.com/CloudLiu1008/anchora/commit/d28103860bb125daa807f8cd9370d890d51da619), its public docs and examples. It built the wheel and used separate writer and base-only reader environments. Three synthetic workbooks had a distractor sheet and the same target cell. Two versions contained identical quotes. After a restart all three original citations matched. Both swapped byte streams and both wrong versions failed. Missing original bytes produced `unavailable`. Restoring the original produced a match. This is an independent AI integration check. Human onboarding time and production use remain unmeasured.
 
 ## Upgrade notes
 
 A custom low-level writer can submit a correctly hashed but invalid receipt. RC1 checks receipt structure and whole-block policy again during review. Recheck historical decisions made through custom writers before using them. No historical decision is silently changed. Malformed pending receipts should be cancelled by an authorized operator and regenerated. A valid reported token count survives refusal, truncation or a malformed message. Missing or inconsistent usage still needs reconciliation. Never replay a billable call to reconstruct a charge.
 
-Rollback tests cover data compatibility. Earlier code lacks these decision and billing fixes. Pause approvals and metered work before reverting. Keep the latest database and external state. Never activate an old raw database copy. See [recovery](recovery.md).
+Rollback tests cover data compatibility. Versions through a3 lack these decision and billing fixes. Pause approvals and metered work before reverting. Keep the latest database and external state. Never activate an old raw database copy. See [recovery](recovery.md).
 
 ## Reproduce
 
@@ -48,6 +52,7 @@ Use a clean checkout or the extracted source distribution with the lock. Supply 
 uv sync --locked --all-extras --python 3.12
 uv run --frozen --no-sync python -m pytest -q
 uv run --frozen --no-sync python tests/packaging/check_pdf_render.py
-uv run --frozen --no-sync python tests/packaging/check_wheel.py dist/anchora-0.2.0rc1-py3-none-any.whl
-uv run --frozen --no-sync python tests/packaging/check_upgrade.py dist/anchora-0.2.0a3-py3-none-any.whl dist/anchora-0.2.0rc1-py3-none-any.whl
+uv run --frozen --no-sync python -m hatchling build -t wheel
+uv run --frozen --no-sync python tests/packaging/check_wheel.py dist/anchora-0.2.0-py3-none-any.whl
+uv run --frozen --no-sync python tests/packaging/check_upgrade.py dist/anchora-0.2.0rc1-py3-none-any.whl dist/anchora-0.2.0-py3-none-any.whl
 ```
