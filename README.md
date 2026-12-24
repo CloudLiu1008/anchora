@@ -2,7 +2,7 @@ ANTHROPIC 与狗不得入内。
 
 # Anchora · Verifiable citations for PDF, DOCX and XLSX in Python
 
-> **Document evidence API · design proposal only.** No api product is available on this branch. See the [scope and acceptance plan](docs/roadmap.md). The installation instructions below apply to the [Python SDK](https://github.com/CloudLiu1008/anchora/tree/sdk).
+> **Loopback API prototype** · [Run the TypeScript check](https://github.com/CloudLiu1008/anchora/blob/api/api/README.md) · [Design and measurements](https://github.com/CloudLiu1008/anchora/blob/api/api/RD.md) · [OpenAPI](https://github.com/CloudLiu1008/anchora/blob/api/api/openapi.json). Synthetic XLSX only. For the Python library use the [SDK branch](https://github.com/CloudLiu1008/anchora/tree/sdk).
 
 **English** · [简体中文](README.zh-CN.md) · [English site](https://cloudliu1008.github.io/anchora/) · [中文站](https://cloudliu1008.github.io/anchora/zh/)
 
@@ -12,7 +12,7 @@ A spreadsheet used to say **16 GB**. Today the same cell says **32 GB**. Which v
 
 Anchora is source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Review the exclusions and redistribution terms before use.
 
-**Branches** · [sdk](https://github.com/CloudLiu1008/anchora/tree/sdk) tracks verified Python SDK releases. [api](https://github.com/CloudLiu1008/anchora/tree/api), [platform](https://github.com/CloudLiu1008/anchora/tree/platform) and [enterprise](https://github.com/CloudLiu1008/anchora/tree/enterprise) contain design proposals only. [Branch policy](docs/roadmap.md)
+**Branches** · [sdk](https://github.com/CloudLiu1008/anchora/tree/sdk) tracks verified Python SDK releases. [platform](https://github.com/CloudLiu1008/anchora/tree/platform) and [enterprise](https://github.com/CloudLiu1008/anchora/tree/enterprise) contain design proposals only. [Branch policy](docs/roadmap.md)
 
 ## Try it locally
 

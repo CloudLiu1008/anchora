@@ -1,26 +1,10 @@
 # 分阶段建设路线
 
-## 独立文档证据 API · 设计提案
+## 独立文档证据 API · 已完成本机验证
 
-**api · Document evidence API · Design only.** This branch inherits the Python SDK. The proposed product is not implemented. Use the [verified SDK](https://github.com/CloudLiu1008/anchora/tree/sdk) for current capabilities.
+已实现合成 XLSX 的导入、选区和复验，使用 Node 24 执行 TypeScript 客户端，完成跨版本、跨域、重复请求、重启和缺档测试。[架构决策、数据边界与五轮实测](https://github.com/CloudLiu1008/anchora/blob/api/api/RD.md) · [复测指南](https://github.com/CloudLiu1008/anchora/blob/api/api/README.md)
 
-让 TypeScript、Java 等调用方通过 HTTP 使用与 Python SDK 相同的版本登记、证据选取和复验能力。
-
-### 启动条件
-
-出现一个需要跨语言接入的应用，或解析进程需要与业务进程分开部署。先用一个非 Python 调用方验证服务边界。
-
-### 最小验证方案
-
-- 单机原型使用 Python 3.12、FastAPI 和现有 SDK。服务只监听本机，首批使用合成工作簿。先量化部署、请求延迟和数据留存成本。
-- 研究三个操作。上传并解析版本，按块和区间生成引用，按引用 ID 回查。服务端分配 ID、从已认证身份派生作用域，并按权限加载受信记录。客户端不得上传自称可信的快照和审批结果。
-- 请求有限长和超时。解析使用受限进程，文件在私有目录保存。禁止在日志中写入正文。需要在存储异常、并发重试、清退和原件缺失时有明确行为。
-
-### 验收和停止条件
-
-一个 TypeScript 客户端在没有 Python 的环境里完成两版同地址引用。逐项比对 SDK 的匹配、错版、缺档和越权结果，记录服务重启后的复验和请求重试行为。没有可靠的身份与留存策略前不接受客户材料。
-
-若本地 SDK 已满足接入，或集中上传增加的数据风险超过收益，保留嵌入式方案。
+实际跨语言调用方或独立部署需求出现前，不启动长期托管服务。Python 宿主可直接接入已验收的 SDK。
 
 ---
 
@@ -32,7 +16,7 @@
 | --- | --- | --- |
 | main | 默认开发和集成入口 | 证据 SDK 及文档 |
 | [sdk](https://github.com/CloudLiu1008/anchora/tree/sdk) | 经验证的 Python SDK | 0.2.0，归档 1.0 |
-| [api](https://github.com/CloudLiu1008/anchora/tree/api) | 跨语言 HTTP 服务 | 仅有范围与验收设计 |
+| [api](https://github.com/CloudLiu1008/anchora/tree/api) | 跨语言 HTTP 服务 | 已通过本机原型测试，未部署 |
 | [platform](https://github.com/CloudLiu1008/anchora/tree/platform) | AI 能力管理后台 | 仅有范围与验收设计 |
 | [enterprise](https://github.com/CloudLiu1008/anchora/tree/enterprise) | 企业治理与部署 | 仅有范围与验收设计 |
 | gh-pages | 静态文档站点 | 独立维护 |

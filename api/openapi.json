@@ -1,0 +1,1030 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Anchora evidence API · loopback probe",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/v1/versions": {
+      "post": {
+        "summary": "Upload",
+        "operationId": "upload_v1_versions_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Parent-Version-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Parent-Version-Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Request Timeout"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/versions/{version_id}/citations": {
+      "post": {
+        "summary": "Select",
+        "operationId": "select_v1_versions__version_id__citations_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Request Timeout"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "parse_id": {
+                    "pattern": "^[0-9a-f]{32}$",
+                    "title": "Parse Id",
+                    "type": "string"
+                  },
+                  "block_id": {
+                    "pattern": "^[A-Za-z0-9._-]{1,128}$",
+                    "title": "Block Id",
+                    "type": "string"
+                  },
+                  "start": {
+                    "maximum": 499,
+                    "minimum": 0,
+                    "title": "Start",
+                    "type": "integer"
+                  },
+                  "end": {
+                    "maximum": 500,
+                    "minimum": 1,
+                    "title": "End",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "parse_id",
+                  "block_id",
+                  "start",
+                  "end"
+                ],
+                "title": "Span",
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/citations/{citation_id}/verification": {
+      "get": {
+        "summary": "Check",
+        "operationId": "check_v1_citations__citation_id__verification_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "citation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Citation Id"
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Request Timeout"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Failure"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Block": {
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,128}$",
+            "title": "Block Id"
+          },
+          "unit_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,128}$",
+            "title": "Unit Id"
+          },
+          "locator": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PdfLine"
+              },
+              {
+                "$ref": "#/components/schemas/DocxParagraph"
+              },
+              {
+                "$ref": "#/components/schemas/DocxCell"
+              },
+              {
+                "$ref": "#/components/schemas/XlsxCell"
+              }
+            ],
+            "title": "Locator",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "docx_cell": "#/components/schemas/DocxCell",
+                "docx_paragraph": "#/components/schemas/DocxParagraph",
+                "pdf_line": "#/components/schemas/PdfLine",
+                "xlsx_cell": "#/components/schemas/XlsxCell"
+              }
+            }
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 500,
+            "pattern": "\\S",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "block_id",
+          "unit_id",
+          "locator",
+          "text"
+        ],
+        "title": "Block"
+      },
+      "CheckResult": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "matched",
+              "mismatch",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "reason"
+        ],
+        "title": "CheckResult"
+      },
+      "CitationResult": {
+        "properties": {
+          "citation_id": {
+            "type": "string",
+            "title": "Citation Id"
+          },
+          "version_id": {
+            "type": "string",
+            "title": "Version Id"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          },
+          "locator": {
+            "$ref": "#/components/schemas/XlsxCell"
+          }
+        },
+        "type": "object",
+        "required": [
+          "citation_id",
+          "version_id",
+          "quote",
+          "locator"
+        ],
+        "title": "CitationResult"
+      },
+      "Coverage": {
+        "properties": {
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/Unit"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Units"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/Gap"
+            },
+            "type": "array",
+            "title": "Gaps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "units",
+          "gaps"
+        ],
+        "title": "Coverage"
+      },
+      "DocxCell": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "docx_cell",
+            "title": "Kind",
+            "default": "docx_cell"
+          },
+          "body_index": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Body Index"
+          },
+          "row": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Row"
+          },
+          "column": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Column"
+          },
+          "paragraph": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Paragraph"
+          },
+          "heading_path": {
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "type": "array",
+            "title": "Heading Path"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body_index",
+          "row",
+          "column",
+          "paragraph",
+          "heading_path"
+        ],
+        "title": "DocxCell"
+      },
+      "DocxParagraph": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "docx_paragraph",
+            "title": "Kind",
+            "default": "docx_paragraph"
+          },
+          "body_index": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Body Index"
+          },
+          "heading_path": {
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "type": "array",
+            "title": "Heading Path"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body_index",
+          "heading_path"
+        ],
+        "title": "DocxParagraph"
+      },
+      "Failure": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "Failure"
+      },
+      "Gap": {
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,128}$",
+            "title": "Unit Id"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "no_text",
+              "image_region",
+              "unsupported_part",
+              "complex_table",
+              "ambiguous_layout",
+              "unsupported_formatting",
+              "unit_error",
+              "unknown_extent"
+            ],
+            "title": "Reason"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit_id",
+          "reason"
+        ],
+        "title": "Gap"
+      },
+      "ImportResult": {
+        "properties": {
+          "version_id": {
+            "type": "string",
+            "title": "Version Id"
+          },
+          "parent_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Version Id"
+          },
+          "parse_id": {
+            "type": "string",
+            "title": "Parse Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "unreadable"
+            ],
+            "title": "Status"
+          },
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/Block"
+            },
+            "type": "array",
+            "title": "Blocks"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Coverage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version_id",
+          "parent_version_id",
+          "parse_id",
+          "status",
+          "blocks",
+          "coverage"
+        ],
+        "title": "ImportResult"
+      },
+      "PdfLine": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "pdf_line",
+            "title": "Kind",
+            "default": "pdf_line"
+          },
+          "page": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Page"
+          },
+          "line": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Line"
+          },
+          "bbox": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bbox"
+          },
+          "page_width": {
+            "type": "number",
+            "title": "Page Width"
+          },
+          "page_height": {
+            "type": "number",
+            "title": "Page Height"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "page",
+          "line",
+          "bbox",
+          "page_width",
+          "page_height"
+        ],
+        "title": "PdfLine"
+      },
+      "Unit": {
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,128}$",
+            "title": "Unit Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pdf_page",
+              "docx_body",
+              "xlsx_sheet",
+              "part",
+              "unknown"
+            ],
+            "title": "Kind"
+          },
+          "index": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Index"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "read",
+              "empty",
+              "partial",
+              "unread"
+            ],
+            "title": "State"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit_id",
+          "kind",
+          "index",
+          "state"
+        ],
+        "title": "Unit"
+      },
+      "XlsxCell": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "xlsx_cell",
+            "title": "Kind",
+            "default": "xlsx_cell"
+          },
+          "sheet": {
+            "type": "string",
+            "pattern": "\\S",
+            "title": "Sheet"
+          },
+          "address": {
+            "type": "string",
+            "pattern": "^[A-Z]{1,2}[1-9][0-9]{0,3}$",
+            "title": "Address"
+          },
+          "value_kind": {
+            "type": "string",
+            "enum": [
+              "number",
+              "text"
+            ],
+            "title": "Value Kind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sheet",
+          "address",
+          "value_kind"
+        ],
+        "title": "XlsxCell"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

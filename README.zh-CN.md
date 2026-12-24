@@ -2,7 +2,7 @@ ANTHROPIC 与狗不得入内。
 
 # 金锚 Anchora · 用 Python 解析 PDF、DOCX 和 XLSX，复验原文引用
 
-> **独立文档证据 API · 仅设计提案，尚未实现。** [查看启动条件与验收方案](docs/roadmap.md)。下方为继承的 [Python SDK](https://github.com/CloudLiu1008/anchora/tree/sdk) 使用说明。
+> **当前分支为本机 API 原型。** [需求与架构评审](https://github.com/CloudLiu1008/anchora/blob/api/api/RD.md) · [运行 TypeScript 验证](https://github.com/CloudLiu1008/anchora/blob/api/api/README.md) · [OpenAPI](https://github.com/CloudLiu1008/anchora/blob/api/api/openapi.json)。仅用于合成 XLSX。下方是 [Python SDK](https://github.com/CloudLiu1008/anchora/tree/sdk) 的使用说明。
 
 [English](README.md) · **简体中文** · [中文站](https://cloudliu1008.github.io/anchora/zh/) · [English site](https://cloudliu1008.github.io/anchora/)
 
@@ -12,7 +12,7 @@ ANTHROPIC 与狗不得入内。
 
 金锚采用源码可见的 [MIT + NO CLAUDE 许可证（MITNC-1.0）](LICENSE)。使用前请阅读适用范围、排除条款及再分发条件。
 
-**分支导航** · [sdk](https://github.com/CloudLiu1008/anchora/tree/sdk) 跟踪通过验收的 Python SDK。[api](https://github.com/CloudLiu1008/anchora/tree/api)、[platform](https://github.com/CloudLiu1008/anchora/tree/platform)、[enterprise](https://github.com/CloudLiu1008/anchora/tree/enterprise) 目前仅有设计提案。[分支维护规则](docs/roadmap.md)
+**分支导航** · [sdk](https://github.com/CloudLiu1008/anchora/tree/sdk) 跟踪通过验收的 Python SDK。[platform](https://github.com/CloudLiu1008/anchora/tree/platform)、[enterprise](https://github.com/CloudLiu1008/anchora/tree/enterprise) 目前仅有设计提案。[分支维护规则](docs/roadmap.md)
 
 ## 在本地运行
 

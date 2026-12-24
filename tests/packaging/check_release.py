@@ -31,6 +31,18 @@ DOCS = {
         "evaluation",
     )
 }
+# Scan the separate service project but keep it out of SDK distributions.
+API_FILES = {
+    "api/README.md",
+    "api/RD.md",
+    "api/app.py",
+    "api/probe.py",
+    "api/client.ts",
+    "api/openapi.json",
+    "api/pyproject.toml",
+    "api/uv.lock",
+    "api/tests/test_api.py",
+}
 READMES = {"README.md", "README.zh-CN.md"}
 FILES = READMES | {"LICENSE", "pyproject.toml", "uv.lock", ".gitignore", ".gitattributes"} | DOCS
 PROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
@@ -91,7 +103,9 @@ def check(wheel, source, markers):
     )
     assert DOCS | READMES | {"LICENSE"} <= set(files)
     for name in files:
-        assert name in FILES or name.startswith(("packages/anchora/", "tests/", "examples/")), name
+        assert name in FILES | API_FILES or name.startswith(
+            ("packages/anchora/", "tests/", "examples/")
+        ), name
         assert not (ROOT / name).is_symlink() and (ROOT / name).resolve().is_relative_to(ROOT)
         scan(name, (ROOT / name).read_bytes(), markers)
         if name.endswith(".md"):
@@ -117,7 +131,7 @@ def check(wheel, source, markers):
                 assert name in files and same_content(name, data, (ROOT / name).read_bytes()), name
             scan(name, data, markers)
         assert "PKG-INFO" in names
-        assert names - {"PKG-INFO", ".gitignore", ".gitattributes"} == set(files) - {
+        assert names - {"PKG-INFO", ".gitignore", ".gitattributes"} == set(files) - API_FILES - {
             ".gitignore",
             ".gitattributes",
         }
