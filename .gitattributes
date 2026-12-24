@@ -9,3 +9,4 @@ LICENSE text eol=lf
 *.xlsx binary
 *.docx binary
 uv.lock text eol=lf
+*.typed text eol=lf
