@@ -14,11 +14,36 @@ from .runtime import Ledger, Run, fingerprint
 
 
 @dataclass(frozen=True, slots=True, repr=False)
+class Applicability:
+    """A host-supplied rule for the current revision, purpose and document status."""
+
+    revision: str
+    allows: Callable[[Source, Policy], bool]
+
+    def __post_init__(self) -> None:
+        if not self.revision.strip() or not callable(self.allows):
+            raise AnchoraError("INVALID_GUARD", "plan")
+
+
+@dataclass(frozen=True, slots=True, repr=False)
 class Plan:
     source: Source
     policy: Policy
     blocks: tuple[Block, ...]
     adapter_revision: str
+    applicability: Applicability | None = None
+
+    def _check(self, ledger: Ledger) -> None:
+        if self.applicability is None:
+            if ledger.managed_receipts:
+                raise AnchoraError("GUARD_REQUIRED", "plan")
+            return
+        try:
+            allowed = self.applicability.allows(self.source, self.policy)
+        except Exception:  # noqa: BLE001 - host exceptions can contain business data
+            allowed = None
+        if allowed is not True:
+            raise AnchoraError("NOT_APPLICABLE", "plan")
 
     @boundary("plan")
     def digest(self, scope: str) -> str:
@@ -36,6 +61,7 @@ class Plan:
             self.policy.model_dump_json().encode(),
             selection,
             self.adapter_revision.encode(),
+            *((self.applicability.revision.encode(),) if self.applicability else ()),
         )
 
     def _bind(self, scope: str, ticket: Run) -> None:
@@ -50,14 +76,17 @@ class Plan:
         scope: str,
         run_id: str,
         provider: Callable[[dict], Any],
-        store: Callable[[str, bytes], None],
+        store: Callable[[str, bytes], None] | None = None,
         ttl: int = 60,
         local: bool = False,
         reserve_tokens: int | None = None,
     ) -> tuple[Run, Result]:
         """Call only trusted local code without a reservation. Metered providers require one."""
+        if ledger.managed_receipts != (store is None):
+            raise AnchoraError("STORE_MISMATCH", "execute")
         run = ledger.get(scope, run_id)
         self._bind(scope, run)
+        self._check(ledger)
         if local is True:
             if reserve_tokens is not None:
                 raise AnchoraError("AMBIGUOUS_BUDGET", "execute")
@@ -97,6 +126,14 @@ class Plan:
             if ticket.state == "dispatched":
                 return ledger.reconcile(scope, ticket, actor="worker", charge=charge or 0), answer
             return ledger.cancel(scope, ticket, actor="worker"), answer
+        try:
+            self._check(ledger)
+        except AnchoraError:
+            if ticket.state == "dispatched":
+                ledger.reconcile(scope, ticket, actor="worker", charge=charge or 0)
+            else:
+                ledger.cancel(scope, ticket, actor="worker")
+            raise
         payload = json.dumps(
             {
                 "plan": ticket.fingerprint,
@@ -106,6 +143,10 @@ class Plan:
             separators=(",", ":"),
         ).encode()
         digest = fingerprint(payload)
+        if store is None:
+            return ledger.finish(
+                scope, ticket, result=digest, charge=0 if local else (charge or 0), receipt=payload
+            ), answer
         # Host stores by content address. An uncommitted object is never a reviewable run.
         try:
             store(digest, payload)
@@ -148,4 +189,8 @@ class Plan:
                 != "matched"
             ):
                 raise AnchoraError("UNVERIFIED", "review")
-        return ledger.review(scope, ticket, actor=actor, result=ticket.result, accept=accept)
+        if accept:
+            self._check(ledger)
+        return ledger._review_verified(
+            scope, ticket, actor=actor, result=ticket.result, accept=accept
+        )

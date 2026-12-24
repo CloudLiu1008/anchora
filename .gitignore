@@ -22,3 +22,6 @@ build/
 !/docs/A1.md
 !/docs/extraction.md
 !/docs/runtime.md
+!/docs/access.md
+!/docs/isolation.md
+!/docs/evaluation.md

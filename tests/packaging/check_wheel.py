@@ -87,6 +87,15 @@ def check(wheel):
                 subprocess.run(
                     [python, "-I", "-X", "utf8", "review.py"], cwd=work, env=env, check=True
                 )
+            if group in ("xlsx", "docx") and sys.platform in ("win32", "linux"):
+                script = "lab.py" if group == "xlsx" else "service.py"
+                # Isolate each new consumer from sibling code, archived samples and the checkout.
+                standalone = work / "independent"
+                standalone.mkdir()
+                shutil.copyfile(work / script, standalone / script)
+                subprocess.run(
+                    [python, "-I", "-X", "utf8", script], cwd=standalone, env=env, check=True
+                )
             print(f"{group} wheel check passed", flush=True)
 
 

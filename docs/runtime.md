@@ -1,10 +1,12 @@
 # Evidence-backed review workflows in Python
 
-**0.2.0a1 · experimental**. One local SQLite ledger coordinates runs across restarts. A host owns the documents, authorization, receipt store, model client, application rules and reviewer interface. Importing the A1 citation API opens no database.
+**0.2.0a2 · experimental**. One local SQLite ledger coordinates runs across restarts. A host owns the documents, authorization, receipt store, model client, application rules and reviewer interface. Importing the A1 citation API opens no database.
 
 ## Run two consumers
 
 From the checkout with all extras installed, run `uv run --locked --all-extras python examples/review.py`. The [offline example](../examples/review.py) creates eight synthetic files in memory. An inspection adapter checks a decimal tolerance and method in XLSX. A quotation adapter checks pack size and tax basis in DOCX. Both use the same `Plan`, ledger, extraction checks and review operation. The printed counters compare literal values, source coordinates and routing against fixed expectations. The provider and reviewer are deterministic test doubles. The numbers measure fixture behavior only.
+
+The following instructions describe an ordinary Ledger. For identity-bound operations and managed receipt storage, see [access control](access.md). Choose a separate database file for that mode.
 
 ## Integrate
 
@@ -31,4 +33,4 @@ From the checkout with all extras installed, run `uv run --locked --all-extras p
 
 ## Boundaries
 
-A trusted single-machine reference implementation. There is no hosted gateway, background scheduler, identity service, encrypted vault, parser sandbox or multi-host lock. Keep sensitive and untrusted files out of the demo. Use independent process and filesystem controls, change management, revocation tests, retention and restore drills before live use. The SQLite schema and Plan receipt are experimental. Existing A1 archive version 1.0 remains separate.
+A trusted single-machine reference implementation. The separate [parser worker](isolation.md) applies process resource limits. There is no hosted gateway, background scheduler, identity service, encrypted vault, complete sandbox or multi-host lock. Keep sensitive and untrusted files out of the demo. Use independent process and filesystem controls, change management, revocation tests, retention and restore drills before live use. The SQLite schema and Plan receipt are experimental. Existing A1 archive version 1.0 remains separate.

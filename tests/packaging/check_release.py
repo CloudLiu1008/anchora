@@ -24,6 +24,9 @@ DOCS = {
         "technology",
         "extraction",
         "runtime",
+        "access",
+        "isolation",
+        "evaluation",
     )
 }
 READMES = {"README.md", "README.zh-CN.md"}

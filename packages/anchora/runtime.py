@@ -104,6 +104,19 @@ class Ledger:
         finally:
             db.close()
 
+    managed_receipts = False
+
+    @contextmanager
+    def _operation(self, scope: str, action: str) -> Iterator[sqlite3.Connection]:
+        with self._write() as db:
+            # Even handles opened before a file was protected must not bypass grants.
+            if db.execute("SELECT 1 FROM sqlite_master WHERE name='anchora_grants'").fetchone():
+                raise AnchoraError("ACCESS_DENIED", "runtime")
+            yield db
+
+    def _attach(self, db: sqlite3.Connection, run: Run, digest: str, receipt: bytes | None) -> None:
+        _require(receipt is None, "UNEXPECTED_RECEIPT")
+
     @staticmethod
     def _get(db: sqlite3.Connection, scope: str, run_id: str) -> Run:
         row = db.execute(
@@ -117,12 +130,12 @@ class Ledger:
 
     @boundary("runtime")
     def get(self, scope: str, run_id: str) -> Run:
-        with self._write() as db:
+        with self._operation(scope, "read") as db:
             return self._get(db, scope, run_id)
 
     @boundary("runtime")
     def history(self, scope: str, run_id: str) -> tuple[Event, ...]:
-        with self._write() as db:
+        with self._operation(scope, "read") as db:
             self._get(db, scope, run_id)
             return tuple(
                 Event.model_validate_json(row[0])
@@ -187,7 +200,7 @@ class Ledger:
             run_id=uuid4().hex,
             previous=fingerprint(replace.model_dump_json().encode()) if replace else None,
         )
-        with self._write() as db:
+        with self._operation(scope, "submit") as db:
             found = db.execute(
                 "SELECT data FROM anchora_runs WHERE scope=? AND request_key=?", (scope, key)
             ).fetchone()
@@ -220,7 +233,7 @@ class Ledger:
 
     @boundary("runtime")
     def claim(self, scope: str, run_id: str, *, ttl: int = 60) -> Run:
-        with self._write() as db:
+        with self._operation(scope, "claim") as db:
             run = self._get(db, scope, run_id)
             now = int(self._clock())
             _require(type(ttl) is int and 1 <= ttl <= 86400, "INVALID_LEASE")
@@ -245,7 +258,7 @@ class Ledger:
     @boundary("runtime")
     def dispatch(self, scope: str, ticket: Run, *, reserve: int) -> Run:
         """Call BEFORE crossing an external boundary. Never auto-retry an unknown receipt."""
-        with self._write() as db:
+        with self._operation(scope, "dispatch") as db:
             run = self._current(db, scope, ticket)
             _require(run.state == "running" and run.expires > int(self._clock()), "LEASE_LOST")
             _require(
@@ -254,9 +267,11 @@ class Ledger:
             return self._save(db, run, "dispatch", "worker", state="dispatched", reserved=reserve)
 
     @boundary("runtime")
-    def finish(self, scope: str, ticket: Run, *, result: str, charge: int = 0) -> Run:
-        """Persist only a digest of the reviewed artifact. Host keeps the actual artifact."""
-        with self._write() as db:
+    def finish(
+        self, scope: str, ticket: Run, *, result: str, charge: int = 0, receipt: bytes | None = None
+    ) -> Run:
+        """Commit a digest. A managed ledger also requires the corresponding receipt."""
+        with self._operation(scope, "finish") as db:
             run = self._current(db, scope, ticket)
             _require(
                 run.state in ("running", "dispatched") and run.expires > int(self._clock()),
@@ -268,6 +283,8 @@ class Ledger:
             )
             _require(type(result) is str, "INVALID_RESULT")
             state = "over_budget" if charge > run.reserved else "review"
+            if state == "review":
+                self._attach(db, run, result, receipt)
             return self._save(
                 db,
                 run,
@@ -283,7 +300,7 @@ class Ledger:
     @boundary("runtime")
     def reconcile(self, scope: str, ticket: Run, *, actor: str, charge: int) -> Run:
         """Close an unresolved dispatch after external reconciliation. No implicit rerun."""
-        with self._write() as db:
+        with self._operation(scope, "reconcile") as db:
             run = self._current(db, scope, ticket)
             _require(run.state == "dispatched", "NOT_DISPATCHED")
             _require(type(charge) is int and charge >= 0, "INVALID_CHARGE")
@@ -300,7 +317,7 @@ class Ledger:
 
     @boundary("runtime")
     def cancel(self, scope: str, ticket: Run, *, actor: str) -> Run:
-        with self._write() as db:
+        with self._operation(scope, "cancel") as db:
             run = self._current(db, scope, ticket)
             _require(run.state != "dispatched", "RECONCILE_REQUIRED")
             _require(run.state in ("queued", "running", "review"), "NOT_READY")
@@ -308,7 +325,13 @@ class Ledger:
 
     @boundary("runtime")
     def review(self, scope: str, ticket: Run, *, actor: str, result: str, accept: bool) -> Run:
-        with self._write() as db:
+        _require(not self.managed_receipts, "PLAN_REQUIRED")
+        return self._review_verified(scope, ticket, actor=actor, result=result, accept=accept)
+
+    def _review_verified(
+        self, scope: str, ticket: Run, *, actor: str, result: str, accept: bool
+    ) -> Run:
+        with self._operation(scope, "review") as db:
             run = self._current(db, scope, ticket)
             _require(
                 run.state == "review" and result == run.result and type(accept) is bool,
@@ -319,7 +342,7 @@ class Ledger:
     @boundary("runtime")
     def pending(self, scope: str) -> tuple[Run, ...]:
         """Return candidates for claim, reconciliation or review. Recheck revisions on use."""
-        with self._write() as db:
+        with self._operation(scope, "read") as db:
             rows = db.execute(
                 "SELECT data FROM anchora_runs WHERE scope=? AND active=1 ORDER BY rowid", (scope,)
             )

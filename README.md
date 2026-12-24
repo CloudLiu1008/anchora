@@ -12,7 +12,7 @@ Anchora is source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICE
 
 ## Try it locally
 
-Use Git, Python 3.12 and [uv](https://docs.astral.sh/uv/). Run these commands in a terminal or PowerShell. The first sync may download dependencies. The examples use synthetic documents and run without an API key, database or network connection.
+Use Git, Python 3.12 and [uv](https://docs.astral.sh/uv/). Run these commands in a terminal or PowerShell. The first sync may download dependencies. The default examples use synthetic documents and require no API key, external database or network connection.
 
 ```sh
 git clone https://github.com/CloudLiu1008/anchora.git
@@ -82,6 +82,14 @@ Run `uv run --locked --all-extras python examples/review.py` for two offline wor
 
 [Extraction API and model adapter](docs/extraction.md) · [Durable runs and recovery](docs/runtime.md) · [Executable example](examples/review.py)
 
+## Resource limits and revocable review access
+
+Run [the lab consumer](examples/lab.py) with the XLSX extra or [field service](examples/service.py) with DOCX on Windows or Linux. Each uses a single-use parser worker. Managed review adds scoped grants, atomic receipt storage and an explicit host check for whether a document is still applicable.
+
+The [local model comparison](docs/evaluation.md) includes withdrawn reports and expired quotations. Both label-based rules and a model that copied literal text proposed invalid values on the challenge set. Keep proposals separate from authorization.
+
+[Parser process limits](docs/isolation.md) · [Revocation, recovery and retirement](docs/access.md)
+
 ## Offline verification and RAG citations
 
 For retrieval-augmented generation, keep the version, parse and block IDs with each indexed passage. Map a quoted substring back to the original block before calling `cite`. Reviewers can then check the archived quote with `verify`. Anchora offers term matching within one authorized snapshot. Your application controls access, any external generation and whether the quote supports the answer.
@@ -97,7 +105,7 @@ Verification depends on trusted archives. It cannot authenticate a document's au
 
 ## Installation options and troubleshooting
 
-This repository contains experimental release **0.2.0a1** with archive schema **1.0**. Install from the checkout. For a smaller environment, replace `--all-extras` in the sync command with `--extra pdf`, `--extra docx` or `--extra xlsx`. Use `uv sync --locked --no-dev` for archive replay alone. Restore all extras and development dependencies before running the checks below.
+This repository contains experimental release **0.2.0a2** with archive schema **1.0**. Install from the checkout. For a smaller environment, replace `--all-extras` in the sync command with `--extra pdf`, `--extra docx` or `--extra xlsx`. Use `uv sync --locked --no-dev` for archive replay alone. Restore all extras and development dependencies before running the checks below.
 
 | Symptom | Action |
 | --- | --- |
