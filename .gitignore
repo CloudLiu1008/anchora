@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.uv-cache/
+.env
+.env.*
+!.env.example
+.local/
+dist/
+build/
+*.egg-info/
+# Local design history and private integration notes
+/docs/*
+!/docs/RD.md
+!/docs/acceptance.md
+!/docs/contract.md
+!/docs/technology.md
+!/docs/roadmap.md
+!/docs/A1.md

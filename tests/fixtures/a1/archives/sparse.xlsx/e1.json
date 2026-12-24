@@ -1,0 +1,1 @@
+{"block_id":"s1.A2","end":3,"evidence_id":"sparse.xlsx.1","kind":"extracted","locator":{"address":"A2","kind":"xlsx_cell","sheet":"配置","value_kind":"text"},"parse_id":"first","quote":"教师机","record_type":"extracted","schema_version":"1.0","scope_id":"demo","sha256":"d272b9f5ad3909f563c48930e9228b3c54e1d4f08e29326fcb45a6512d517068","start":0,"version_id":"sparse.xlsx"}

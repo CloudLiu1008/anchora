@@ -1,0 +1,114 @@
+ANTHROPIC 与狗不得入内。
+
+# Anchora · Verifiable citations for PDF, DOCX and XLSX in Python
+
+**English** · [简体中文](README.zh-CN.md) · [English site](https://cloudliu1008.github.io/anchora/) · [中文站](https://cloudliu1008.github.io/anchora/zh/)
+
+A spreadsheet used to say **16 GB**. Today the same cell says **32 GB**. Which version did your report quote, and can a reviewer still check it offline?
+
+**Anchora (金锚)** is a Python library for document provenance. It parses PDF, DOCX and XLSX files and ties each quote to a file version, a SHA-256 digest, a parse snapshot and an exact location. Keep the original bytes and the JSON records to verify the citation later, even on a machine without the parser.
+
+Anchora is source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Review the exclusions and redistribution terms before use.
+
+## Try it locally
+
+Use Git, Python 3.12 and [uv](https://docs.astral.sh/uv/). Run these commands in a terminal or PowerShell. The first sync may download dependencies. The examples use synthetic documents and run without an API key, database or network connection.
+
+```sh
+git clone https://github.com/CloudLiu1008/anchora.git
+cd anchora
+uv sync --locked --all-extras --python 3.12
+uv run --frozen --no-sync python examples/inspection.py
+```
+
+```text
+Inspection: 6 exact matches, 12 cross-version rejections
+```
+
+The [inspection example](examples/inspection.py) archives a specification and two revisions of a report. It verifies the method and value in each file. All six citations match their own sources. Every attempt to reuse one against a different version fails.
+
+## Cite a spreadsheet cell and detect a file swap
+
+Save this as `demo.py` at the repository root and run `uv run --frozen --no-sync python demo.py`. The two workbooks differ at C2. The second check deliberately supplies the old bytes with the new version record.
+
+```python
+from pathlib import Path
+import anchora as a
+
+samples = Path("tests/fixtures/a1")
+raw = (samples / "x2.xlsx").read_bytes()
+version = a.register(scope_id="demo", document_id="spec", version_id="v2", format="xlsx", raw=raw)
+source = {"scope_id": "demo", "version": version, "raw": raw}
+snapshot = a.parse(**source, parse_id="p2")
+assert snapshot.status == "complete"
+
+cell = next(b for b in snapshot.blocks if b.locator.address == "C2")
+selection = a.Selection(
+    version_id=version.version_id,
+    parse_id=snapshot.parse_id,
+    block_id=cell.block_id,
+    start=0,
+    end=len(cell.text),
+)
+citation = a.cite(**source, snapshot=snapshot, selection=selection, evidence_id="e1")
+saved = a.load_record(a.dump_record(citation))
+result = a.verify(**source, snapshot=snapshot, evidence=saved)
+print(saved.locator.address, saved.quote, result.status)
+
+swapped = {**source, "raw": (samples / "x1.xlsx").read_bytes()}
+print(a.verify(**swapped, snapshot=snapshot, evidence=saved).reason)
+```
+
+```text
+C2 32 GB matched
+DIGEST_MISMATCH
+```
+
+The selection uses a half-open range of Unicode code points within one block. For a workbook with multiple sheets, also filter by `b.locator.sheet`. In an application, allocate unique IDs, authenticate the scope, then store the original bytes, version, snapshot and citation separately. Use `dump_record` and `load_record` for each JSON record.
+
+## What the parsers can locate
+
+| Format | Citation location | What to watch for |
+| --- | --- | --- |
+| Text PDF | Physical page, line and bounding box in points from the visible top-left corner | Rotation and cropping are accounted for. Images have coverage gaps. No OCR or guarantee of multi-column reading order. |
+| DOCX | Body position, heading path, table row, column and paragraph within a cell | Empty paragraphs count. Merged tables, hidden text and headers or footers can produce gaps. Unresolved revisions reject the file. |
+| XLSX | Worksheet name, original A1 address and text or numeric value | Numeric text comes from the underlying value. Uncertain formatting can hide cells from extraction. Formulas and hidden sheets reject the workbook. |
+
+Check `snapshot.status` before presenting evidence. A `partial` snapshot can have usable blocks alongside gaps in `snapshot.coverage.gaps`. An `unreadable` snapshot has no selectable blocks. A rejected file produces no snapshot. Defaults include 5 MiB per file, 60 PDF pages, 1,500 blocks and 500 code points per block.
+
+## Offline verification and RAG citations
+
+For retrieval-augmented generation, keep the version, parse and block IDs with each indexed passage. Map a quoted substring back to the original block before calling `cite`. Reviewers can then check the archived quote with `verify`. Your application handles retrieval, generation and whether the quote supports the answer.
+
+| Verification result | Meaning |
+| --- | --- |
+| `matched` | The supplied bytes and trusted records agree on the quote and its location. |
+| `mismatch` | A check failed. Inspect `result.reason` before proceeding. |
+| `unavailable` | The original bytes, version or snapshot are missing. |
+| `not_applicable` | A person recorded the excerpt manually. It carries attribution and stays separate from extracted evidence. |
+
+Verification depends on trusted archives. It cannot authenticate a document's author or establish that a claim is true. Isolate parsers in a resource-limited worker before processing untrusted uploads.
+
+## Installation options and troubleshooting
+
+This repository contains release candidate **0.1.0rc2** with archive schema **1.0**. Install from the checkout. For a smaller environment, replace `--all-extras` in the sync command with `--extra pdf`, `--extra docx` or `--extra xlsx`. Use `uv sync --locked --no-dev` for archive replay alone. Restore all extras and development dependencies before running the checks below.
+
+| Symptom | Action |
+| --- | --- |
+| `ADAPTER_MISSING` | Sync the extra for the declared format. Run the example in the same environment. |
+| `INVALID_SPAN` | Use offsets in the exact extracted text. Split a selection across blocks into separate citations. |
+| `LIMIT_EXCEEDED` | Check `exc.safe_context["limit"]`. A registered ceiling cannot be raised at parse time. |
+| `DIGEST_MISMATCH` or `PARSE_MISMATCH` | Restore the original file and its saved snapshot. Re-parsing creates a separate record. |
+
+## Run the examples and tests
+
+```sh
+uv run --frozen --no-sync python examples/pdf_evidence.py tests/fixtures/pdf-v1
+uv run --frozen --no-sync python examples/projection.py tests/fixtures/a1
+uv run --frozen --no-sync python examples/evidence_roundtrip.py tests/fixtures/v1
+uv run --frozen --no-sync pytest -q
+```
+
+[PDF citations](examples/pdf_evidence.py) · [Preview and selection](examples/projection.py) · [Archive replay](examples/evidence_roundtrip.py) · [Synthetic fixtures](tests/fixtures/a1/expected.json)
+
+**Engineering documents in Simplified Chinese** · [API contract](docs/contract.md) · [Requirements and limits](docs/RD.md) · [Technical choices](docs/technology.md) · [Acceptance criteria](docs/acceptance.md) · [A1 results for rc1](docs/A1.md) · [Roadmap](docs/roadmap.md)

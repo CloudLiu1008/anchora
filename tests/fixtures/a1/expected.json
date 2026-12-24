@@ -1,0 +1,285 @@
+{
+  "body.docx": {
+    "sha256": "0d75733f6b08aabff1b45368a30ae9f771d3f4875f420342db24efd9bbeee952",
+    "states": [
+      "read",
+      "empty",
+      "read",
+      "read"
+    ],
+    "blocks": [
+      [
+        1,
+        "配置"
+      ],
+      [
+        3,
+        1,
+        1,
+        1,
+        "项目"
+      ],
+      [
+        3,
+        1,
+        2,
+        1,
+        "参数"
+      ],
+      [
+        3,
+        2,
+        1,
+        1,
+        "内存"
+      ],
+      [
+        3,
+        2,
+        2,
+        1,
+        "16 GB"
+      ],
+      [
+        3,
+        2,
+        2,
+        3,
+        "32 GB"
+      ],
+      [
+        4,
+        "末段"
+      ]
+    ],
+    "gaps": [],
+    "error": null
+  },
+  "gaps.docx": {
+    "sha256": "3ae6d070009c18763d981f4e7c49ae2919047c547f7050862e565fe50f2b0314",
+    "states": [
+      "read",
+      "empty",
+      "unread",
+      "read",
+      "unread",
+      "unread"
+    ],
+    "blocks": [
+      [
+        1,
+        "配置"
+      ],
+      [
+        4,
+        "末段"
+      ]
+    ],
+    "gaps": [
+      [
+        3,
+        "complex_table"
+      ],
+      [
+        5,
+        "unsupported_formatting"
+      ],
+      [
+        6,
+        "unsupported_part"
+      ]
+    ],
+    "error": null
+  },
+  "revision.docx": {
+    "sha256": "a1e3c985e2765f2a6f8ba3ada2d6b2d35b51c0300109e4a580dfd29fb78ca515",
+    "states": [],
+    "blocks": [],
+    "gaps": [],
+    "error": "UNRESOLVED_REVISION"
+  },
+  "single.docx": {
+    "sha256": "7583556035bbbf629ca44988bdcff99332672cf4f1c7ee468ce130614b2179ea",
+    "states": [
+      "read"
+    ],
+    "blocks": [
+      [
+        1,
+        "内存 32 GB"
+      ]
+    ],
+    "gaps": [],
+    "error": null
+  },
+  "x1.xlsx": {
+    "sha256": "aa1be90ca960c8b1d8d4cac770b5ce20ee4dc26abb16765eb17b6ae8e363d892",
+    "states": [
+      "read"
+    ],
+    "blocks": [
+      [
+        "A2",
+        "教师机"
+      ],
+      [
+        "B2",
+        "内存"
+      ],
+      [
+        "C2",
+        "16 GB"
+      ]
+    ],
+    "gaps": [],
+    "error": null
+  },
+  "x2.xlsx": {
+    "sha256": "8e29eb3100038d50a2ea54abcacb6a15a671f4bd512f20132d22a0b8c4acd53a",
+    "states": [
+      "read"
+    ],
+    "blocks": [
+      [
+        "A2",
+        "教师机"
+      ],
+      [
+        "B2",
+        "内存"
+      ],
+      [
+        "C2",
+        "32 GB"
+      ]
+    ],
+    "gaps": [],
+    "error": null
+  },
+  "sparse.xlsx": {
+    "sha256": "d272b9f5ad3909f563c48930e9228b3c54e1d4f08e29326fcb45a6512d517068",
+    "states": [
+      "partial"
+    ],
+    "blocks": [
+      [
+        "A2",
+        "教师机"
+      ],
+      [
+        "C2",
+        "32 GB"
+      ],
+      [
+        "D2",
+        "0.08"
+      ]
+    ],
+    "gaps": [
+      [
+        1,
+        "unsupported_formatting",
+        "E2"
+      ]
+    ],
+    "error": null
+  },
+  "formula.xlsx": {
+    "sha256": "8867d6e507c4b71f9627b74841263486a4ca7d04a47333c676ea63c91ccb0e23",
+    "states": [],
+    "blocks": [],
+    "gaps": [],
+    "error": "FORMULA"
+  },
+  "hidden.xlsx": {
+    "sha256": "3d9fa25ca6c0c8f3676e162a1b42fd730e4b3e9df67ca7c8310e56d3b4ad529a",
+    "states": [
+      "unread"
+    ],
+    "blocks": [],
+    "gaps": [
+      [
+        1,
+        "complex_table"
+      ]
+    ],
+    "error": null
+  },
+  "condition.xlsx": {
+    "sha256": "4a83e2b2c19b71473a67e7da6de72962b8f03b1f4a49b69a8624e7edcaa240b7",
+    "states": [
+      "partial"
+    ],
+    "blocks": [
+      [
+        "A1",
+        "label"
+      ]
+    ],
+    "gaps": [
+      [
+        1,
+        "unsupported_formatting",
+        "C2"
+      ]
+    ],
+    "error": null
+  },
+  "single.pdf": {
+    "sha256": "5a9d5857e0a38c5c87bdb379617b0b60a01c8f60bfe86af881d890b68ad761b3",
+    "states": [
+      "read"
+    ],
+    "blocks": [
+      [
+        1,
+        1,
+        "Battery 50 Wh"
+      ]
+    ],
+    "gaps": [],
+    "error": null
+  },
+  "broken.pdf": {
+    "sha256": "0716f9264c9fe19f5d7455276107f3ddcc1d3497f63d60689a73558ae8a1bf5e",
+    "states": [],
+    "blocks": [],
+    "gaps": [],
+    "error": "CORRUPT_INPUT"
+  },
+  "mixed.pdf": {
+    "sha256": "530d726adecfabc7cc102d08a56a87dd038333558e572a08071131a9b45403fc",
+    "states": [
+      "read",
+      "unread",
+      "partial"
+    ],
+    "blocks": [
+      [
+        1,
+        1,
+        "Battery 50 Wh"
+      ],
+      [
+        3,
+        1,
+        "Visible"
+      ]
+    ],
+    "gaps": [
+      [
+        2,
+        "image_region"
+      ],
+      [
+        2,
+        "no_text"
+      ],
+      [
+        3,
+        "image_region"
+      ]
+    ],
+    "error": null
+  }
+}

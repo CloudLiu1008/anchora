@@ -1,0 +1,1 @@
+{"block_id":"s1.A1","end":5,"evidence_id":"condition.xlsx.1","kind":"extracted","locator":{"address":"A1","kind":"xlsx_cell","sheet":"配置","value_kind":"text"},"parse_id":"first","quote":"label","record_type":"extracted","schema_version":"1.0","scope_id":"demo","sha256":"4a83e2b2c19b71473a67e7da6de72962b8f03b1f4a49b69a8624e7edcaa240b7","start":0,"version_id":"condition.xlsx"}

@@ -1,0 +1,1 @@
+{"block_id":"s1.B2","end":2,"evidence_id":"x1.xlsx.2","kind":"extracted","locator":{"address":"B2","kind":"xlsx_cell","sheet":"配置","value_kind":"text"},"parse_id":"first","quote":"内存","record_type":"extracted","schema_version":"1.0","scope_id":"demo","sha256":"aa1be90ca960c8b1d8d4cac770b5ce20ee4dc26abb16765eb17b6ae8e363d892","start":0,"version_id":"x1.xlsx"}

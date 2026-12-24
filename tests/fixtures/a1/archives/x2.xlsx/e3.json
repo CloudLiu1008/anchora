@@ -1,0 +1,1 @@
+{"block_id":"s1.C2","end":5,"evidence_id":"x2.xlsx.3","kind":"extracted","locator":{"address":"C2","kind":"xlsx_cell","sheet":"配置","value_kind":"text"},"parse_id":"first","quote":"32 GB","record_type":"extracted","schema_version":"1.0","scope_id":"demo","sha256":"8e29eb3100038d50a2ea54abcacb6a15a671f4bd512f20132d22a0b8c4acd53a","start":0,"version_id":"x2.xlsx"}

@@ -1,0 +1,69 @@
+[project]
+name = "anchora"
+version = "0.1.0rc2"
+description = "Parse PDF, DOCX and XLSX files in Python, trace quotes to source locations and verify citations offline."
+readme = "README.md"
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+dependencies = ["pydantic>=2.10,<3"]
+keywords = [
+    "document provenance", "verifiable citations", "offline verification",
+    "PDF parsing", "DOCX parsing", "XLSX parsing", "RAG citations",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Text Processing",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/CloudLiu1008/anchora"
+Repository = "https://github.com/CloudLiu1008/anchora"
+Documentation = "https://cloudliu1008.github.io/anchora/"
+Issues = "https://github.com/CloudLiu1008/anchora/issues"
+
+[project.optional-dependencies]
+docx = ["python-docx>=1.2,<2", "defusedxml>=0.7.1,<1"]
+pdf = ["pdfminer.six>=20260107,<20280000"]
+xlsx = ["openpyxl>=3.1.5,<4", "defusedxml>=0.7.1,<1"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<10", "ruff>=0.11,<1", "mypy>=1.15,<2", "hatchling>=1.27,<2",
+    "reportlab>=4.4,<5", "pypdf>=6,<8",
+]
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["packages/anchora"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/packages/anchora", "/pyproject.toml", "/README.md", "/README.zh-CN.md", "/LICENSE",
+    "/docs/A1.md", "/docs/contract.md", "/docs/acceptance.md", "/docs/RD.md",
+    "/docs/technology.md", "/docs/roadmap.md", "/examples", "/tests", "/uv.lock",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["packages"]
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true

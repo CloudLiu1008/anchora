@@ -1,0 +1,11 @@
+*.md text eol=lf
+*.py text eol=lf
+*.toml text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+LICENSE text eol=lf
+*.json text eol=lf
+*.pdf binary
+*.xlsx binary
+*.docx binary
+uv.lock text eol=lf
