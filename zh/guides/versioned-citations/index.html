@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Python 如何核验 RAG 引用的 Excel 版本与单元格 | 金锚 Anchora</title>
+    <meta
+      name="description"
+      content="用两版 Excel 表格和一段可运行的 Python 代码，验证 RAG 输出引用的原件版本、单元格与摘录。学习处理错版、缺档和人工摘录。"
+    />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="sitemap" type="application/xml" href="https://cloudliu1008.github.io/anchora/sitemap.xml" />
+    <link rel="canonical" href="https://cloudliu1008.github.io/anchora/zh/guides/versioned-citations/" />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://cloudliu1008.github.io/anchora/guides/versioned-citations/"
+    />
+    <link
+      rel="alternate"
+      hreflang="zh-CN"
+      href="https://cloudliu1008.github.io/anchora/zh/guides/versioned-citations/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://cloudliu1008.github.io/anchora/guides/versioned-citations/"
+    />
+    <meta property="og:title" content="Python 如何核验 RAG 引用的 Excel 版本与单元格 | 金锚 Anchora" />
+    <meta
+      property="og:url"
+      content="https://cloudliu1008.github.io/anchora/zh/guides/versioned-citations/"
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Anchora" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta
+      property="og:description"
+      content="用两版 Excel 表格和一段可运行的 Python 代码，验证 RAG 输出引用的原件版本、单元格与摘录。学习处理错版、缺档和人工摘录。"
+    />
+    <meta property="og:image" content="https://cloudliu1008.github.io/anchora/assets/zh.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../../../assets/mark.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <script defer src="../../../assets/site.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "name": "Python 如何核验 RAG 引用的 Excel 版本与单元格 | 金锚 Anchora",
+        "description": "用两版 Excel 表格和一段可运行的 Python 代码，验证 RAG 输出引用的原件版本、单元格与摘录。学习处理错版、缺档和人工摘录。",
+        "url": "https://cloudliu1008.github.io/anchora/zh/guides/versioned-citations/",
+        "inLanguage": "zh-CN",
+        "image": "https://cloudliu1008.github.io/anchora/assets/zh.png",
+        "license": "https://github.com/CloudLiu1008/anchora/blob/main/LICENSE",
+        "author": { "@type": "Person", "name": "CloudLiu1008", "url": "https://github.com/CloudLiu1008" },
+        "headline": "Python 如何核验 RAG 引用的 Excel 版本与单元格 | 金锚 Anchora",
+        "about": {
+          "@type": "SoftwareSourceCode",
+          "name": "Anchora",
+          "codeRepository": "https://github.com/CloudLiu1008/anchora"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="../../../zh/"
+          ><img width="39" height="39" src="../../../assets/mark.svg" alt="" />Anchora</a
+        >
+        <nav>
+          <a href="../../../zh/#start">快速开始</a><a href="../../../zh/#formats">支持格式</a
+          ><a hreflang="en" href="../../../guides/versioned-citations/">English</a
+          ><a href="https://github.com/CloudLiu1008/anchora">GitHub ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <article class="article">
+        <div class="kicker">实践指南 · RAG 引文</div>
+        <h1>Excel 换版后，如何复验 RAG 引用？</h1>
+        <p class="intro">
+          检索系统给出的答案引用了 C2 单元格里的“16 GB”，复核人打开表格却看见“32
+          GB”。如何查清答案用的是旧文件，还是根本找不到出处？
+        </p>
+        <h2>1. 建索引时保留原件</h2>
+        <p>
+          为每个文件版本分配独立
+          ID。在受控存储中保存原件、版本记录和解析快照。每条检索结果都要能追溯到所属范围、文件版本、解析批次和文本块。仅有文件名与单元格地址，下次打开可能就换了内容。
+        </p>
+        <h2>2. 用 Python 复现错版引用</h2>
+        <p>
+          完成<a href="../../../zh/#start">快速开始</a>后，将以下脚本保存为仓库根目录的
+          <code>verify_cell.py</code>。两个样件布局一致，C2 的值不同。
+        </p>
+        <div class="code">
+          <div class="codebar">
+            <span>verify_cell.py</span><button data-copy aria-live="polite">复制</button>
+          </div>
+          <pre tabindex="0"><code>from pathlib import Path
+import anchora as a
+
+def source(filename, version_id):
+    data = Path("tests/fixtures/a1", filename).read_bytes()
+    version = a.register(
+        scope_id="demo", document_id="spec",
+        version_id=version_id, raw=data, format="xlsx",
+    )
+    args = dict(scope_id="demo", version=version, raw=data)
+    snapshot = a.parse(**args, parse_id="parse-" + version_id)
+    assert snapshot.status == "complete"
+    return dict(**args, snapshot=snapshot)
+
+first = source("x1.xlsx", "v1")
+second = source("x2.xlsx", "v2")
+cell = next(b for b in first["snapshot"].blocks
+            if b.locator.address == "C2")
+span = a.Selection(
+    version_id="v1", parse_id="parse-v1",
+    block_id=cell.block_id, start=0, end=len(cell.text),
+)
+item = a.cite(**first, selection=span, evidence_id="quote1")
+saved = a.load_record(a.dump_record(item))
+print(saved.quote, a.verify(**first, evidence=saved).status)
+print(a.verify(**second, evidence=saved).reason)</code></pre>
+        </div>
+        <div class="code">
+          <div class="codebar"><span>终端</span><button data-copy aria-live="polite">复制</button></div>
+          <pre tabindex="0"><code>uv run --locked --all-extras python verify_cell.py</code></pre>
+        </div>
+        <div class="code">
+          <div class="codebar"><span>预期输出</span><button data-copy aria-live="polite">复制</button></div>
+          <pre tabindex="0"><code>16 GB matched
+VERSION_MISMATCH</code></pre>
+        </div>
+        <p>
+          引文与第一版原件匹配。同一条引文用于第二版时，版本检查会直接拒绝。保留旧记录，如需引用新值，请在新快照中重新选区并分配新的证据
+          ID。
+        </p>
+        <h2>3. 让答案指向确切选区</h2>
+        <p>
+          偏移量按 Unicode 码点计数，从 0 开始，结束位置不包含在内。在 <code>Battery 50 Wh</code> 中，选区
+          <code>[8, 13)</code> 对应
+          <code>50 Wh</code>。同一短语出现两次时须保存选中的那一次。答案跨多个文本块时，应分别引用。
+        </p>
+        <p>
+          判断答案前要看前后文和单位。例如“132 GB”也包含“32
+          GB”这几个字符。复验能确认字符出处，数值是否完整、是否适用仍需在业务侧判断。
+        </p>
+        <h2>4. 区分缺档、错版和手工摘录</h2>
+        <p>
+          收到 <code>mismatch</code> 时查看原因，暂停采信该条引文。收到
+          <code>unavailable</code> 时找回缺失原件或快照。人工摘录返回
+          <code>not_applicable</code>，应单独展示摘录人和位置，并向复核人保留未读页面提示。
+        </p>
+        <div class="links">
+          <a href="../../../zh/">← 返回金锚首页</a
+          ><a href="https://github.com/CloudLiu1008/anchora/tree/main/tests/fixtures/a1">合成样件</a
+          ><a href="https://github.com/CloudLiu1008/anchora/blob/main/docs/contract.md">接口契约</a>
+        </div>
+      </article>
+    </main>
+    <footer class="wrap barfoot">
+      <span
+        >Anchora · 源码可见 ·
+        <a href="https://github.com/CloudLiu1008/anchora/blob/main/LICENSE">MITNC-1.0</a></span
+      ><a href="https://github.com/CloudLiu1008/anchora/issues">反馈问题 ↗</a>
+    </footer>
+  </body>
+</html>

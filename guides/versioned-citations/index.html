@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to verify RAG citations across Excel versions with Python | Anchora</title>
+    <meta
+      name="description"
+      content="Use two XLSX files, one cell and a short Python script to catch outdated RAG citations. See how to handle a version mismatch without searching for a matching string."
+    />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="sitemap" type="application/xml" href="https://cloudliu1008.github.io/anchora/sitemap.xml" />
+    <link rel="canonical" href="https://cloudliu1008.github.io/anchora/guides/versioned-citations/" />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://cloudliu1008.github.io/anchora/guides/versioned-citations/"
+    />
+    <link
+      rel="alternate"
+      hreflang="zh-CN"
+      href="https://cloudliu1008.github.io/anchora/zh/guides/versioned-citations/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://cloudliu1008.github.io/anchora/guides/versioned-citations/"
+    />
+    <meta
+      property="og:title"
+      content="How to verify RAG citations across Excel versions with Python | Anchora"
+    />
+    <meta property="og:url" content="https://cloudliu1008.github.io/anchora/guides/versioned-citations/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Anchora" />
+    <meta property="og:locale" content="en_US" />
+    <meta
+      property="og:description"
+      content="Use two XLSX files, one cell and a short Python script to catch outdated RAG citations. See how to handle a version mismatch without searching for a matching string."
+    />
+    <meta property="og:image" content="https://cloudliu1008.github.io/anchora/assets/en.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../../assets/mark.svg" />
+    <link rel="stylesheet" href="../../assets/site.css" />
+    <script defer src="../../assets/site.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "name": "How to verify RAG citations across Excel versions with Python | Anchora",
+        "description": "Use two XLSX files, one cell and a short Python script to catch outdated RAG citations. See how to handle a version mismatch without searching for a matching string.",
+        "url": "https://cloudliu1008.github.io/anchora/guides/versioned-citations/",
+        "inLanguage": "en",
+        "image": "https://cloudliu1008.github.io/anchora/assets/en.png",
+        "license": "https://github.com/CloudLiu1008/anchora/blob/main/LICENSE",
+        "author": { "@type": "Person", "name": "CloudLiu1008", "url": "https://github.com/CloudLiu1008" },
+        "headline": "How to verify RAG citations across Excel versions with Python | Anchora",
+        "about": {
+          "@type": "SoftwareSourceCode",
+          "name": "Anchora",
+          "codeRepository": "https://github.com/CloudLiu1008/anchora"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="../../"
+          ><img width="39" height="39" src="../../assets/mark.svg" alt="" />Anchora</a
+        >
+        <nav>
+          <a href="../../#start">Quickstart</a><a href="../../#formats">Formats</a
+          ><a hreflang="zh-CN" href="../../zh/guides/versioned-citations/">简体中文</a
+          ><a href="https://github.com/CloudLiu1008/anchora">GitHub ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <article class="article">
+        <div class="kicker">Guide · RAG citations</div>
+        <h1>How to verify a citation when an Excel file changes</h1>
+        <p class="intro">
+          A retrieval system quotes “16 GB” from cell C2. A reviewer opens the spreadsheet and finds “32
+          GB”. How do you tell whether the answer used an older file or invented a number?
+        </p>
+        <h2>1. Keep the source at indexing time</h2>
+        <p>
+          Give each file version its own ID. Store the original bytes, the version record and the parse
+          snapshot in access-controlled storage. Alongside each search result, keep the scope, version,
+          parse and block IDs. A filename and a cell address alone can point to different values tomorrow.
+        </p>
+        <h2>2. Reproduce the mismatch in Python</h2>
+        <p>
+          Complete the <a href="../../#start">quickstart</a>. Save the script below as
+          <code>verify_cell.py</code> in the repository root. The two sample files have the same layout and
+          different values in C2.
+        </p>
+        <div class="code">
+          <div class="codebar">
+            <span>verify_cell.py</span><button data-copy aria-live="polite">Copy</button>
+          </div>
+          <pre tabindex="0"><code>from pathlib import Path
+import anchora as a
+
+def source(filename, version_id):
+    data = Path("tests/fixtures/a1", filename).read_bytes()
+    version = a.register(
+        scope_id="demo", document_id="spec",
+        version_id=version_id, raw=data, format="xlsx",
+    )
+    args = dict(scope_id="demo", version=version, raw=data)
+    snapshot = a.parse(**args, parse_id="parse-" + version_id)
+    assert snapshot.status == "complete"
+    return dict(**args, snapshot=snapshot)
+
+first = source("x1.xlsx", "v1")
+second = source("x2.xlsx", "v2")
+cell = next(b for b in first["snapshot"].blocks
+            if b.locator.address == "C2")
+span = a.Selection(
+    version_id="v1", parse_id="parse-v1",
+    block_id=cell.block_id, start=0, end=len(cell.text),
+)
+item = a.cite(**first, selection=span, evidence_id="quote1")
+saved = a.load_record(a.dump_record(item))
+print(saved.quote, a.verify(**first, evidence=saved).status)
+print(a.verify(**second, evidence=saved).reason)</code></pre>
+        </div>
+        <div class="code">
+          <div class="codebar"><span>Terminal</span><button data-copy aria-live="polite">Copy</button></div>
+          <pre tabindex="0"><code>uv run --locked --all-extras python verify_cell.py</code></pre>
+        </div>
+        <div class="code">
+          <div class="codebar">
+            <span>Expected output</span><button data-copy aria-live="polite">Copy</button>
+          </div>
+          <pre tabindex="0"><code>16 GB matched
+VERSION_MISMATCH</code></pre>
+        </div>
+        <p>
+          The saved quote checks out against version 1. Trying the same citation against version 2 fails
+          before any text search. Keep the old record. To cite the new value, create a new selection and a
+          new evidence ID.
+        </p>
+        <h2>3. Bind the answer to an exact selection</h2>
+        <p>
+          Use zero-based Unicode code point offsets with an exclusive end. In <code>Battery 50 Wh</code>,
+          the interval <code>[8, 13)</code> selects <code>50 Wh</code>. If the phrase appears twice, retain
+          the exact occurrence. For a multi-block answer, cite each block separately.
+        </p>
+        <p>
+          Check the surrounding words and units before accepting the answer. A substring such as “32 GB” can
+          occur inside “132 GB”. Verification establishes where the characters came from. Your application
+          still needs to check the meaning.
+        </p>
+        <h2>4. Handle missing evidence explicitly</h2>
+        <p>
+          On <code>mismatch</code>, inspect the reason and keep the original claim unverified. On
+          <code>unavailable</code>, retrieve the missing file or snapshot. A manual note returns
+          <code>not_applicable</code>. Show its author and location separately. Keep any unread pages
+          visible to the reviewer.
+        </p>
+        <div class="links">
+          <a href="../../">← Back to Anchora</a
+          ><a href="https://github.com/CloudLiu1008/anchora/tree/main/tests/fixtures/a1">Sample files</a
+          ><a href="https://github.com/CloudLiu1008/anchora/blob/main/docs/contract.md"
+            >API contract (中文)</a
+          >
+        </div>
+      </article>
+    </main>
+    <footer class="wrap barfoot">
+      <span
+        >Anchora · Source-available ·
+        <a href="https://github.com/CloudLiu1008/anchora/blob/main/LICENSE">MITNC-1.0</a></span
+      ><a href="https://github.com/CloudLiu1008/anchora/issues">Report an issue ↗</a>
+    </footer>
+  </body>
+</html>

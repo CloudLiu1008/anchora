@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Anchora | Verify PDF, DOCX and XLSX citations in Python</title>
+    <meta
+      name="description"
+      content="Trace a quote to a PDF page, Word paragraph or Excel cell. Anchora is a Python 3.12 library for document provenance, exact citations and offline verification."
+    />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="sitemap" type="application/xml" href="https://cloudliu1008.github.io/anchora/sitemap.xml" />
+    <link rel="canonical" href="https://cloudliu1008.github.io/anchora/" />
+    <link rel="alternate" hreflang="en" href="https://cloudliu1008.github.io/anchora/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cloudliu1008.github.io/anchora/zh/" />
+    <link rel="alternate" hreflang="x-default" href="https://cloudliu1008.github.io/anchora/" />
+    <meta property="og:title" content="Anchora | Verify PDF, DOCX and XLSX citations in Python" />
+    <meta property="og:url" content="https://cloudliu1008.github.io/anchora/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Anchora" />
+    <meta property="og:locale" content="en_US" />
+    <meta
+      property="og:description"
+      content="Trace a quote to a PDF page, Word paragraph or Excel cell. Anchora is a Python 3.12 library for document provenance, exact citations and offline verification."
+    />
+    <meta property="og:image" content="https://cloudliu1008.github.io/anchora/assets/en.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./assets/mark.svg" />
+    <link rel="stylesheet" href="./assets/site.css" />
+    <script defer src="./assets/site.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "Anchora | Verify PDF, DOCX and XLSX citations in Python",
+        "description": "Trace a quote to a PDF page, Word paragraph or Excel cell. Anchora is a Python 3.12 library for document provenance, exact citations and offline verification.",
+        "url": "https://cloudliu1008.github.io/anchora/",
+        "inLanguage": "en",
+        "image": "https://cloudliu1008.github.io/anchora/assets/en.png",
+        "license": "https://github.com/CloudLiu1008/anchora/blob/main/LICENSE",
+        "author": { "@type": "Person", "name": "CloudLiu1008", "url": "https://github.com/CloudLiu1008" },
+        "codeRepository": "https://github.com/CloudLiu1008/anchora",
+        "programmingLanguage": "Python",
+        "runtimePlatform": "Python 3.12",
+        "alternateName": "金锚"
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="./"><img width="39" height="39" src="./assets/mark.svg" alt="" />Anchora</a>
+        <nav>
+          <a href="./#start">Quickstart</a><a href="./#formats">Formats</a
+          ><a hreflang="zh-CN" href="./zh/">简体中文</a
+          ><a href="https://github.com/CloudLiu1008/anchora">GitHub ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <div>
+          <div class="kicker">Document provenance · Python 3.12</div>
+          <h1>Trace a quote to<br /><em>its source.</em></h1>
+          <p class="intro">
+            Anchora ties a quote to a specific PDF line, Word paragraph or Excel cell. Keep the file and its
+            records to verify the citation offline, even after the document changes.
+          </p>
+          <div class="actions">
+            <a href="#start" class="primary">Run the example ↓</a
+            ><a href="./guides/versioned-citations/">RAG citation guide →</a>
+          </div>
+        </div>
+        <figure class="preview">
+          <figcaption class="cap"><span>Citation explorer</span><span>Sample files</span></figcaption>
+          <div class="tabs" role="group" aria-label="Choose a format">
+            <button data-panel="xlsx" aria-controls="xlsx" aria-pressed="true">XLSX</button
+            ><button data-panel="docx" aria-controls="docx" aria-pressed="false">DOCX</button
+            ><button data-panel="pdf" aria-controls="pdf" aria-pressed="false">PDF</button>
+          </div>
+          <div aria-live="polite">
+            <div id="xlsx">
+              <div class="sheet">
+                <div class="source">
+                  <a href="https://github.com/CloudLiu1008/anchora/blob/main/tests/fixtures/a1/x2.xlsx"
+                    >x2.xlsx ↗</a
+                  ><span>SHA-256 · 8e29eb31…</span>
+                </div>
+                <table>
+                  <tr>
+                    <th></th>
+                    <th>A</th>
+                    <th>B</th>
+                    <th>C</th>
+                  </tr>
+                  <tr>
+                    <th>1</th>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <th>2</th>
+                    <td>教师机</td>
+                    <td>内存</td>
+                    <td class="lit">32 GB</td>
+                  </tr>
+                </table>
+                <div class="location">Sheet 配置 → cell C2</div>
+              </div>
+              <div class="result"><span>“32 GB”</span><span class="yes">✓ matched</span></div>
+            </div>
+            <div id="docx" hidden>
+              <div class="sheet">
+                <div class="source">
+                  <a href="https://github.com/CloudLiu1008/anchora/blob/main/tests/fixtures/a1/body.docx"
+                    >body.docx ↗</a
+                  ><span>SHA-256 · 0d75733f…</span>
+                </div>
+                <div class="page">16 GB<br /><br /><mark>32 GB</mark></div>
+                <div class="location">Body 3 → R2C2 → paragraph 3</div>
+              </div>
+              <div class="result"><span>“32 GB”</span><span class="yes">✓ matched</span></div>
+            </div>
+            <div id="pdf" hidden>
+              <div class="sheet">
+                <div class="source">
+                  <a href="https://github.com/CloudLiu1008/anchora/blob/main/tests/fixtures/a1/single.pdf"
+                    >single.pdf ↗</a
+                  ><span>SHA-256 · 5a9d5857…</span>
+                </div>
+                <div class="page">
+                  <div>Battery <mark>50 Wh</mark></div>
+                </div>
+                <div class="location">Page 1 → line 1 → [8, 13)</div>
+              </div>
+              <div class="result"><span>“50 Wh”</span><span class="yes">✓ matched</span></div>
+            </div>
+          </div>
+        </figure>
+      </section>
+      <section id="start" class="section cols">
+        <div>
+          <div class="kicker">Quickstart</div>
+          <h2>One cell, two versions</h2>
+          <p>
+            A test report changes from 0.08 mm to 0.8 mm. Run this example with Python 3.12 and
+            <a href="https://docs.astral.sh/uv/">uv</a> to check which version supports each quote.
+          </p>
+        </div>
+        <div style="min-width: 0">
+          <div class="code">
+            <div class="codebar">
+              <span>Terminal</span><button data-copy aria-live="polite">Copy</button>
+            </div>
+            <pre tabindex="0"><code>git clone https://github.com/CloudLiu1008/anchora.git
+cd anchora
+uv sync --locked --all-extras --python 3.12
+uv run --locked --all-extras python examples/inspection.py</code></pre>
+          </div>
+          <p class="muted" style="margin-top: 14px">
+            Expect six exact matches and twelve cross-version rejections. After setup, the sample runs
+            offline without an API key.
+          </p>
+        </div>
+      </section>
+      <section id="formats" class="section">
+        <div class="kicker">Format support</div>
+        <h2>What each citation records</h2>
+        <table class="formats">
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Location</th>
+              <th>Review required</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>PDF</td>
+              <td>Physical page, line and bounding box</td>
+              <td>Image-only pages have no selectable text. No OCR.</td>
+            </tr>
+            <tr>
+              <td>DOCX</td>
+              <td>Body paragraph or table cell and paragraph</td>
+              <td>Merged cells can leave gaps. Unresolved revisions reject the file.</td>
+            </tr>
+            <tr>
+              <td>XLSX</td>
+              <td>Worksheet and cell address</td>
+              <td>Uncertain formatting leaves gaps. Formulas and hidden sheets reject the file.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          A match confirms an excerpt against the supplied file and trusted snapshot. Review the surrounding
+          context before relying on a claim. Use isolated workers and resource limits for untrusted files.
+        </p>
+        <div class="links">
+          <a href="./guides/versioned-citations/">RAG citation guide →</a
+          ><a href="https://github.com/CloudLiu1008/anchora/blob/main/docs/contract.md"
+            >API contract (中文)</a
+          ><a href="https://github.com/CloudLiu1008/anchora/blob/main/docs/A1.md">Test report (中文)</a
+          ><a href="https://github.com/CloudLiu1008/anchora/tree/main/examples">Python examples</a>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap barfoot">
+      <span
+        >Anchora · Source-available ·
+        <a href="https://github.com/CloudLiu1008/anchora/blob/main/LICENSE">MITNC-1.0</a></span
+      ><a href="https://github.com/CloudLiu1008/anchora/issues">Report an issue ↗</a>
+    </footer>
+  </body>
+</html>

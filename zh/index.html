@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>金锚 Anchora | Python 文档解析、引文溯源与离线复验</title>
+    <meta
+      name="description"
+      content="金锚是一个 Python 3.12 文档溯源库。将引用定位到 PDF 页与行、Word 段落与表格、Excel 单元格，保存文档版本和解析快照，离线复验原文并识别漏读区域。"
+    />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="sitemap" type="application/xml" href="https://cloudliu1008.github.io/anchora/sitemap.xml" />
+    <link rel="canonical" href="https://cloudliu1008.github.io/anchora/zh/" />
+    <link rel="alternate" hreflang="en" href="https://cloudliu1008.github.io/anchora/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://cloudliu1008.github.io/anchora/zh/" />
+    <link rel="alternate" hreflang="x-default" href="https://cloudliu1008.github.io/anchora/" />
+    <meta property="og:title" content="金锚 Anchora | Python 文档解析、引文溯源与离线复验" />
+    <meta property="og:url" content="https://cloudliu1008.github.io/anchora/zh/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Anchora" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta
+      property="og:description"
+      content="金锚是一个 Python 3.12 文档溯源库。将引用定位到 PDF 页与行、Word 段落与表格、Excel 单元格，保存文档版本和解析快照，离线复验原文并识别漏读区域。"
+    />
+    <meta property="og:image" content="https://cloudliu1008.github.io/anchora/assets/zh.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../assets/mark.svg" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <script defer src="../assets/site.js"></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "金锚 Anchora | Python 文档解析、引文溯源与离线复验",
+        "description": "金锚是一个 Python 3.12 文档溯源库。将引用定位到 PDF 页与行、Word 段落与表格、Excel 单元格，保存文档版本和解析快照，离线复验原文并识别漏读区域。",
+        "url": "https://cloudliu1008.github.io/anchora/zh/",
+        "inLanguage": "zh-CN",
+        "image": "https://cloudliu1008.github.io/anchora/assets/zh.png",
+        "license": "https://github.com/CloudLiu1008/anchora/blob/main/LICENSE",
+        "author": { "@type": "Person", "name": "CloudLiu1008", "url": "https://github.com/CloudLiu1008" },
+        "codeRepository": "https://github.com/CloudLiu1008/anchora",
+        "programmingLanguage": "Python",
+        "runtimePlatform": "Python 3.12",
+        "alternateName": "金锚"
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="../zh/"
+          ><img width="39" height="39" src="../assets/mark.svg" alt="" />Anchora</a
+        >
+        <nav>
+          <a href="../zh/#start">快速开始</a><a href="../zh/#formats">支持格式</a
+          ><a hreflang="en" href="../">English</a
+          ><a href="https://github.com/CloudLiu1008/anchora">GitHub ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <div>
+          <div class="kicker">金锚 · Python 3.12 文档溯源库</div>
+          <h1>让每条引文<br /><em>都能回到原文。</em></h1>
+          <p class="intro">
+            把引文定位到 PDF 的一行、Word 的一个段落或 Excel
+            的一个单元格。文件更新后，仍可用原件和归档离线复验当时引用的内容。
+          </p>
+          <div class="actions">
+            <a href="#start" class="primary">运行示例 ↓</a
+            ><a href="../zh/guides/versioned-citations/">RAG 引文核验指南 →</a>
+          </div>
+        </div>
+        <figure class="preview">
+          <figcaption class="cap"><span>引文定位</span><span>合成样件</span></figcaption>
+          <div class="tabs" role="group" aria-label="选择文档格式">
+            <button data-panel="xlsx" aria-controls="xlsx" aria-pressed="true">XLSX</button
+            ><button data-panel="docx" aria-controls="docx" aria-pressed="false">DOCX</button
+            ><button data-panel="pdf" aria-controls="pdf" aria-pressed="false">PDF</button>
+          </div>
+          <div aria-live="polite">
+            <div id="xlsx">
+              <div class="sheet">
+                <div class="source">
+                  <a href="https://github.com/CloudLiu1008/anchora/blob/main/tests/fixtures/a1/x2.xlsx"
+                    >x2.xlsx ↗</a
+                  ><span>SHA-256 · 8e29eb31…</span>
+                </div>
+                <table>
+                  <tr>
+                    <th></th>
+                    <th>A</th>
+                    <th>B</th>
+                    <th>C</th>
+                  </tr>
+                  <tr>
+                    <th>1</th>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <th>2</th>
+                    <td>教师机</td>
+                    <td>内存</td>
+                    <td class="lit">32 GB</td>
+                  </tr>
+                </table>
+                <div class="location">工作表 配置 → 单元格 C2</div>
+              </div>
+              <div class="result"><span>“32 GB”</span><span class="yes">✓ matched</span></div>
+            </div>
+            <div id="docx" hidden>
+              <div class="sheet">
+                <div class="source">
+                  <a href="https://github.com/CloudLiu1008/anchora/blob/main/tests/fixtures/a1/body.docx"
+                    >body.docx ↗</a
+                  ><span>SHA-256 · 0d75733f…</span>
+                </div>
+                <div class="page">16 GB<br /><br /><mark>32 GB</mark></div>
+                <div class="location">正文 3 → 第 2 行第 2 列 → 段落 3</div>
+              </div>
+              <div class="result"><span>“32 GB”</span><span class="yes">✓ matched</span></div>
+            </div>
+            <div id="pdf" hidden>
+              <div class="sheet">
+                <div class="source">
+                  <a href="https://github.com/CloudLiu1008/anchora/blob/main/tests/fixtures/a1/single.pdf"
+                    >single.pdf ↗</a
+                  ><span>SHA-256 · 5a9d5857…</span>
+                </div>
+                <div class="page">
+                  <div>Battery <mark>50 Wh</mark></div>
+                </div>
+                <div class="location">第 1 页 → 第 1 行 → [8, 13)</div>
+              </div>
+              <div class="result"><span>“50 Wh”</span><span class="yes">✓ matched</span></div>
+            </div>
+          </div>
+        </figure>
+      </section>
+      <section id="start" class="section cols">
+        <div>
+          <div class="kicker">快速开始</div>
+          <h2>同一格，两个版本</h2>
+          <p>
+            一份检验报告将 0.08 mm 改成了 0.8 mm。用 Python 3.12 与
+            <a href="https://docs.astral.sh/uv/">uv</a> 运行示例，核对每条引文来自哪一版。
+          </p>
+        </div>
+        <div style="min-width: 0">
+          <div class="code">
+            <div class="codebar"><span>终端</span><button data-copy aria-live="polite">复制</button></div>
+            <pre tabindex="0"><code>git clone https://github.com/CloudLiu1008/anchora.git
+cd anchora
+uv sync --locked --all-extras --python 3.12
+uv run --locked --all-extras python examples/inspection.py</code></pre>
+          </div>
+          <p class="muted" style="margin-top: 14px">
+            预期 6 次复验匹配，12 次跨版本引用均被拒绝。依赖装好后，示例可离线运行，无需 API 密钥。
+          </p>
+        </div>
+      </section>
+      <section id="formats" class="section">
+        <div class="kicker">格式支持</div>
+        <h2>每条引文记录了什么</h2>
+        <table class="formats">
+          <thead>
+            <tr>
+              <th>文件</th>
+              <th>定位方式</th>
+              <th>需要复核的情况</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>PDF</td>
+              <td>物理页、行号与行框</td>
+              <td>纯图片页没有可选文字。当前不执行 OCR。</td>
+            </tr>
+            <tr>
+              <td>DOCX</td>
+              <td>正文序号、表格行列与格内段落</td>
+              <td>合并单元格可能产生缺口。存在未决修订时拒收文件。</td>
+            </tr>
+            <tr>
+              <td>XLSX</td>
+              <td>工作表与单元格地址</td>
+              <td>显示格式不明的值标记为缺口。含公式或隐藏表时拒收文件。</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          匹配表示摘录与所提供的原件和受信快照一致。判断业务结论前仍需核对上下文。处理不可信文件时应使用受限进程并设置资源上限。
+        </p>
+        <div class="links">
+          <a href="../zh/guides/versioned-citations/">RAG 引文核验指南 →</a
+          ><a href="https://github.com/CloudLiu1008/anchora/blob/main/docs/contract.md">接口契约</a
+          ><a href="https://github.com/CloudLiu1008/anchora/blob/main/docs/A1.md">验收记录</a
+          ><a href="https://github.com/CloudLiu1008/anchora/tree/main/examples">Python 示例</a>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap barfoot">
+      <span
+        >Anchora · 源码可见 ·
+        <a href="https://github.com/CloudLiu1008/anchora/blob/main/LICENSE">MITNC-1.0</a></span
+      ><a href="https://github.com/CloudLiu1008/anchora/issues">反馈问题 ↗</a>
+    </footer>
+  </body>
+</html>
