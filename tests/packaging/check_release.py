@@ -14,7 +14,17 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = {
-    f"docs/{name}.md" for name in ("A1", "RD", "contract", "acceptance", "roadmap", "technology")
+    f"docs/{name}.md"
+    for name in (
+        "A1",
+        "RD",
+        "contract",
+        "acceptance",
+        "roadmap",
+        "technology",
+        "extraction",
+        "runtime",
+    )
 }
 READMES = {"README.md", "README.zh-CN.md"}
 FILES = READMES | {"LICENSE", "pyproject.toml", "uv.lock", ".gitignore", ".gitattributes"} | DOCS

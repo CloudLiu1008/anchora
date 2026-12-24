@@ -20,3 +20,5 @@ build/
 !/docs/technology.md
 !/docs/roadmap.md
 !/docs/A1.md
+!/docs/extraction.md
+!/docs/runtime.md

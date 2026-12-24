@@ -76,9 +76,15 @@ The selection uses a half-open range of Unicode code points within one block. Fo
 
 Check `snapshot.status` before presenting evidence. A `partial` snapshot can have usable blocks alongside gaps in `snapshot.coverage.gaps`. An `unreadable` snapshot has no selectable blocks. A rejected file produces no snapshot. Defaults include 5 MiB per file, 60 PDF pages, 1,500 blocks and 500 code points per block.
 
+## Structured extraction and human review
+
+Run `uv run --locked --all-extras python examples/review.py` for two offline workflows. Both reuse the same Python APIs for keyword retrieval, field extraction, citation checks and reviewer decisions. The inspection example reads XLSX measurements. The purchasing example reads DOCX quotations. An optional local SQLite ledger tracks leases, retries, token reservations and unknown outcomes. The examples use deterministic callbacks and simulated reviewers.
+
+[Extraction API and model adapter](docs/extraction.md) · [Durable runs and recovery](docs/runtime.md) · [Executable example](examples/review.py)
+
 ## Offline verification and RAG citations
 
-For retrieval-augmented generation, keep the version, parse and block IDs with each indexed passage. Map a quoted substring back to the original block before calling `cite`. Reviewers can then check the archived quote with `verify`. Your application handles retrieval, generation and whether the quote supports the answer.
+For retrieval-augmented generation, keep the version, parse and block IDs with each indexed passage. Map a quoted substring back to the original block before calling `cite`. Reviewers can then check the archived quote with `verify`. Anchora offers term matching within one authorized snapshot. Your application controls access, any external generation and whether the quote supports the answer.
 
 | Verification result | Meaning |
 | --- | --- |
@@ -91,7 +97,7 @@ Verification depends on trusted archives. It cannot authenticate a document's au
 
 ## Installation options and troubleshooting
 
-This repository contains release candidate **0.1.0rc2** with archive schema **1.0**. Install from the checkout. For a smaller environment, replace `--all-extras` in the sync command with `--extra pdf`, `--extra docx` or `--extra xlsx`. Use `uv sync --locked --no-dev` for archive replay alone. Restore all extras and development dependencies before running the checks below.
+This repository contains experimental release **0.2.0a1** with archive schema **1.0**. Install from the checkout. For a smaller environment, replace `--all-extras` in the sync command with `--extra pdf`, `--extra docx` or `--extra xlsx`. Use `uv sync --locked --no-dev` for archive replay alone. Restore all extras and development dependencies before running the checks below.
 
 | Symptom | Action |
 | --- | --- |

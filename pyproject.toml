@@ -1,7 +1,7 @@
 [project]
 name = "anchora"
-version = "0.1.0rc2"
-description = "Parse PDF, DOCX and XLSX files in Python, trace quotes to source locations and verify citations offline."
+version = "0.2.0a1"
+description = "Evidence-backed extraction for PDF, DOCX and XLSX with offline citation verification and review workflows."
 readme = "README.md"
 license = "LicenseRef-MITNC-1.0"
 license-files = ["LICENSE"]
@@ -9,7 +9,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = ["pydantic>=2.10,<3"]
 keywords = [
     "document provenance", "verifiable citations", "offline verification",
-    "PDF parsing", "DOCX parsing", "XLSX parsing", "RAG citations",
+    "PDF parsing", "DOCX parsing", "XLSX parsing", "RAG citations", "structured extraction", "human review",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -48,7 +48,7 @@ packages = ["packages/anchora"]
 [tool.hatch.build.targets.sdist]
 include = [
     "/packages/anchora", "/pyproject.toml", "/README.md", "/README.zh-CN.md", "/LICENSE",
-    "/docs/A1.md", "/docs/contract.md", "/docs/acceptance.md", "/docs/RD.md",
+    "/docs/extraction.md", "/docs/runtime.md", "/docs/A1.md", "/docs/contract.md", "/docs/acceptance.md", "/docs/RD.md",
     "/docs/technology.md", "/docs/roadmap.md", "/examples", "/tests", "/uv.lock",
 ]
 

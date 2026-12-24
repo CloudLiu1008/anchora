@@ -82,6 +82,11 @@ def check(wheel):
                 run("inspection.py", "replay", "lab")
             if group == FULL:
                 run("projection.py", "samples/a1")
+                # The optional ledger intentionally uses SQLite. Keep the original
+                # no-database audit intact for the evidence APIs.
+                subprocess.run(
+                    [python, "-I", "-X", "utf8", "review.py"], cwd=work, env=env, check=True
+                )
             print(f"{group} wheel check passed", flush=True)
 
 
